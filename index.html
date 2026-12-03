@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaliação de Fluência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fontes carregadas sem bloquear a tela (internet lenta nas escolas): até chegarem, usa a fonte do sistema -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* =====================================================================
+   Identidade: caderno técnico institucional
+   Fonte única (IBM Plex Sans): a hierarquia vem só de tamanho e peso.
+   ===================================================================== */
+:root{
+  --fundo:#F4F3EF;--sup:#FFFFFF;--sup2:#F0EEE9;--tinta:#1B1F24;--suave:#5D636D;--linha:#E1DED6;--linhaForte:#C8C4B9;
+  --pri:#1D4F6E;--priHover:#163F59;--priTx:#FFFFFF;--priSuave:#E5EDF2;
+  --marca:#D9A441;--marcaTx:#2B2005;
+  --ok:#2E7656;--okSuave:#E3F0E8;--erro:#B3261E;--erroSuave:#F8E5E3;--hes:#946200;--hesSuave:#FAEFD3;
+  --lat:#15202A;--latTx:#AEB8C2;--latForte:#FFFFFF;--latLinha:#24313D;
+  /* escala dos perfis leitores: um só tom, do claro ao escuro (ordem de progressão) */
+  --p0:#CFDDE6;--p1:#A9C3D3;--p2:#7FA5BD;--p3:#5687A6;--p4:#336A8C;--p5:#1D4F6E;
+  --sombra:0 1px 2px rgba(20,28,36,.06);
+  --sombraAlta:0 12px 32px -12px rgba(20,28,36,.28);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:var(--sans);--leitura:var(--sans); /* mantidos para não espalhar mudanças: tudo usa a mesma fonte */
+  --raio:6px;
+  /* nomes antigos, mantidos para compatibilidade */
+  --papel:var(--sup2);--folha:var(--sup);--grafite:var(--suave);--azul:var(--pri);--azulTx:var(--priTx);--lapis:var(--marca);--erroBg:var(--erroSuave);--realce:var(--marca);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fundo:#101417;--sup:#161B20;--sup2:#1D2329;--tinta:#E5E8EB;--suave:#99A2AC;--linha:#283038;--linhaForte:#3A444E;
+  --pri:#86B6D4;--priHover:#A3C8E0;--priTx:#0D1519;--priSuave:#1A2A35;
+  --ok:#62BE90;--okSuave:#14281E;--erro:#F08A81;--erroSuave:#341A1A;--hes:#E0B65C;--hesSuave:#2D2513;
+  --lat:#0B0F12;--latTx:#8E99A4;--latLinha:#1C242B;
+  --p0:#2A4556;--p1:#365C73;--p2:#467792;--p3:#5E93B0;--p4:#82B0CB;--p5:#B0CFE2;
+  --sombra:0 1px 2px rgba(0,0,0,.4);--sombraAlta:0 14px 36px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);font-size:15px;line-height:1.5;background:var(--fundo);color:var(--tinta);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+h1,h2,h3{font-family:var(--sans);font-weight:600;letter-spacing:-.015em;color:var(--tinta)}
+h2{margin:0 0 4px;font-size:1.3rem;line-height:1.25}
+h3{margin:2px 0 10px;font-size:1.06rem;line-height:1.3}
+.mut{color:var(--suave);font-size:.88rem}
+.msg{min-height:1.3em;color:var(--suave);font-size:.88rem}
+.hidden{display:none!important}
+.forca{height:4px;border-radius:2px;background:var(--sup2);margin-top:8px;overflow:hidden}
+.forca span{display:block;height:100%;width:0;background:var(--erro);transition:width .25s,background .25s}
+b,strong{font-weight:600}
+
+/* ============ Estrutura ============ */
+#app{min-height:100vh}
+.lateral{display:none}
+.topo-movel{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--lat);color:var(--latForte)}
+.topo-movel .titulos{flex:1;min-width:0}
+.topo-movel h1{margin:0;font-family:var(--sans);font-size:.95rem;font-weight:600;letter-spacing:0;color:var(--latForte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quem{font-size:.78rem;color:var(--latTx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marca{flex:none;width:34px;height:34px;border-radius:5px;background:var(--latForte);display:grid;place-items:center}
+.marca svg{width:22px;height:22px}
+.avatar{flex:none;width:34px;height:34px;border-radius:50%;background:var(--latLinha);color:var(--latForte);font-weight:600;font-size:.8rem;display:grid;place-items:center;letter-spacing:.02em}
+main{max-width:1080px;margin:0 auto;padding:0 0 96px}
+.pagina{padding:22px 16px 6px}
+.pagina .sobre{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--suave)}
+.pagina h1{margin:2px 0 0;font-size:1.6rem;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.pagina p{margin:6px 0 0;color:var(--suave);max-width:62ch;font-size:.92rem}
+section.entra{animation:entrar .18s ease-out}
+@keyframes entrar{from{opacity:0}}
+
+/* navegação móvel */
+#navMovel{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--sup);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+#navMovel button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-top:2px solid transparent;color:var(--suave);font:inherit;font-size:.68rem;font-weight:500;padding:8px 2px 9px;cursor:pointer;min-width:0}
+#navMovel button svg{width:21px;height:21px}
+#navMovel button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#navMovel button.ativa{color:var(--pri);border-top-color:var(--pri)}
+.folha-mais{position:fixed;inset:0;z-index:50;background:rgba(10,14,18,.45);display:flex;align-items:flex-end}
+.folha-mais>div{width:100%;background:var(--sup);border-radius:10px 10px 0 0;padding:8px 8px max(14px,env(safe-area-inset-bottom));box-shadow:var(--sombraAlta);animation:subir .2s ease-out}
+.folha-mais .alca{width:36px;height:4px;border-radius:2px;background:var(--linhaForte);margin:4px auto 10px}
+.folha-mais button{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-radius:var(--raio);color:var(--tinta);font:inherit;font-size:.95rem;padding:12px 14px;cursor:pointer;text-align:left}
+.folha-mais button svg{width:20px;height:20px;color:var(--suave)}
+.folha-mais button.ativa{background:var(--priSuave);color:var(--pri)}
+.folha-mais hr{border:0;border-top:1px solid var(--linha);margin:6px 0}
+
+@media (min-width:960px){
+  #app{display:grid;grid-template-columns:248px minmax(0,1fr)}
+  .topo-movel,#navMovel{display:none}
+  .lateral{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--lat);color:var(--latTx);padding:20px 14px 16px;overflow-y:auto}
+  .lat-marca{display:flex;gap:11px;align-items:center;padding:0 8px 20px;border-bottom:1px solid var(--latLinha)}
+  .lat-marca b{display:block;color:var(--latForte);font-size:.93rem;line-height:1.25}
+  .lat-marca span{display:block;font-size:.74rem;line-height:1.3;margin-top:2px}
+  #nav{flex:1;padding-top:8px}
+  .grupo-nav{margin-top:18px}
+  .grupo-nav>div{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#6B7884;padding:0 10px 6px}
+  #nav button,.lat-pe button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;border-left:2px solid transparent;color:var(--latTx);font:inherit;font-size:.9rem;padding:8px 10px;cursor:pointer;text-align:left;border-radius:0 4px 4px 0}
+  #nav button svg,.lat-pe button svg{width:18px;height:18px;flex:none}
+  #nav button:hover,.lat-pe button:hover{color:var(--latForte);background:rgba(255,255,255,.04)}
+  #nav button.ativa{color:var(--latForte);border-left-color:var(--marca);background:rgba(255,255,255,.07)}
+  .lat-pe{border-top:1px solid var(--latLinha);padding-top:14px}
+  .lat-usuario{display:flex;gap:10px;align-items:center;padding:0 8px 10px}
+  .lat-usuario b{display:block;color:var(--latForte);font-size:.86rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lat-usuario span{display:block;font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lat-usuario>div{min-width:0}
+  main{padding:8px 28px 56px;width:100%}
+  .pagina{padding:26px 12px 8px}
+  .pagina h1{font-size:1.9rem}
+}
+
+/* ============ Cartões e formulários ============ */
+.card{background:var(--sup);border:1px solid var(--linha);border-radius:8px;padding:20px;margin:14px 12px;box-shadow:var(--sombra)}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--tinta);margin:14px 0 5px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--linhaForte);border-radius:var(--raio);background:var(--sup);color:var(--tinta);font:inherit;font-size:.95rem;transition:border-color .12s,box-shadow .12s}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A808A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
+textarea{line-height:1.5;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--suave);opacity:.75}
+input:hover,textarea:hover,select:hover{border-color:var(--suave)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--priSuave)}
+input:disabled,select:disabled{opacity:.6;background:var(--sup2)}
+button:focus-visible,.item:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;color:var(--tinta);font-weight:400;font-size:.9rem;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--pri);box-shadow:none;flex:none}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dica{font-size:.82rem;color:var(--suave);margin-top:5px;line-height:1.45}
+.marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:6px}
+
+.senha-box{position:relative}
+.senha-box input{padding-right:48px}
+.olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:36px;border:0;border-radius:4px;background:transparent;color:var(--suave);display:grid;place-items:center;cursor:pointer}
+.olho:hover,.olho[aria-pressed="true"]{color:var(--pri)}
+.olho svg{width:19px;height:19px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;background:var(--pri);color:var(--priTx);border:1px solid var(--pri);border-radius:var(--raio);padding:9px 16px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:16px;transition:background .12s,border-color .12s,color .12s}
+.btn:hover{background:var(--priHover);border-color:var(--priHover)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--sup);color:var(--tinta);border-color:var(--linhaForte)}
+.btn.sec:hover{border-color:var(--tinta);background:var(--sup)}
+.btn.alerta{background:var(--erro);border-color:var(--erro);color:#fff}
+.btn.sim{background:var(--sup);border-color:var(--ok);color:var(--ok)}
+.btn.nao{background:var(--sup);border-color:var(--erro);color:var(--erro)}
+.btn.sim:not(.apagado){background:var(--okSuave)}.btn.nao:not(.apagado){background:var(--erroSuave)}
+.btn.sim.apagado,.btn.nao.apagado{opacity:.45;background:var(--sup)}
+.btn.grande{width:100%;min-height:46px;font-size:.95rem}
+.btn.mini{margin:0;min-height:30px;padding:4px 10px;font-size:.8rem;font-weight:500}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.acoes .btn{flex:1}
+.duplo{display:flex;gap:8px;margin-top:10px}.duplo .btn{flex:1;margin:0}
+
+/* ============ Aplicação da leitura ============ */
+.timer{--p:0;position:relative;isolation:isolate;flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tinta);background:conic-gradient(var(--pri) calc(var(--p) * 360deg),var(--sup2) 0)}
+.timer::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--sup);z-index:-1}
+.timer.fim{background:conic-gradient(var(--erro) calc(var(--p) * 360deg),var(--sup2) 0);color:var(--erro)}
+.instr{background:var(--sup2);color:var(--tinta);border-left:3px solid var(--pri);border-radius:0 var(--raio) var(--raio) 0;padding:11px 14px;margin:14px 0;font-size:.9rem}
+.grade{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.item{position:relative;padding:8px 14px;border:1px solid var(--linha);border-radius:5px;font-family:var(--leitura);font-size:1.5rem;font-weight:500;line-height:1.25;background:var(--sup);color:var(--tinta);user-select:none;-webkit-user-select:none;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,opacity .2s,color .12s}
+.item:hover{border-color:var(--linhaForte)}
+.item:active{transform:scale(.97)}
+.item.erro{background:var(--erroSuave);border-color:var(--erro);color:var(--erro);text-decoration:line-through;text-decoration-thickness:2px}
+.item.ultima{box-shadow:inset 0 -4px 0 var(--marca);border-color:var(--marca)}
+.item.fora{opacity:.3}
+.grade.texto{gap:4px 2px;line-height:2}
+.grade.texto .item{padding:2px 6px;font-size:1.45rem;border-color:transparent;background:transparent;border-radius:3px}
+.grade.texto .item:hover{background:var(--sup2)}
+.grade.texto .item.erro{background:var(--erroSuave);border-color:transparent}
+.grade.texto .item.ultima{border-color:transparent}
+
+/* Classificação palavra por palavra (cor + letra, nunca só cor) */
+.item[class*=" c-"]::after{position:absolute;top:2px;right:3px;font-family:var(--sans);font-size:9px;font-weight:700;line-height:1;letter-spacing:0;text-decoration:none}
+.item.c-C,.grade.texto .item.c-C{background:var(--okSuave);border-color:transparent;box-shadow:inset 0 -2px 0 var(--ok)}
+.item.c-H,.grade.texto .item.c-H{background:var(--hesSuave);border-color:transparent;box-shadow:inset 0 -2px 0 var(--hes)}
+.item.c-A,.grade.texto .item.c-A{background:var(--priSuave);border-color:transparent;box-shadow:inset 0 -2px 0 var(--pri)}
+.item.c-E,.grade.texto .item.c-E{background:var(--erroSuave);border-color:transparent;color:var(--erro);box-shadow:inset 0 -2px 0 var(--erro)}
+.item.c-O,.grade.texto .item.c-O{background:transparent;border:1px dashed var(--erro);color:var(--suave);box-shadow:none}
+.item.c-E,.item.c-O{text-decoration:line-through;text-decoration-thickness:2px}
+.item.c-H::after{content:"H";color:var(--hes)}.item.c-A::after{content:"A";color:var(--pri)}
+.item.c-E::after{content:"E";color:var(--erro)}.item.c-O::after{content:"O";color:var(--erro)}
+.item.duvida{outline:1.5px dotted var(--suave);outline-offset:2px}
+.item.atual,.grade.texto .item.atual{box-shadow:inset 0 -4px 0 var(--marca)}
+.item small{display:inline-block;font-family:var(--sans);font-size:.62em;color:var(--suave);text-decoration:none;margin-left:2px}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:.82rem;color:var(--suave)}
+.chip{display:inline-flex;align-items:center;gap:6px;color:var(--tinta);font-size:.82rem}
+.chip::before{content:"";width:12px;height:12px;border-radius:2px;background:var(--sup2);border:1px solid var(--linhaForte);flex:none}
+.chip.c-C::before{background:var(--okSuave);border-color:var(--ok)}.chip.c-H::before{background:var(--hesSuave);border-color:var(--hes)}
+.chip.c-A::before{background:var(--priSuave);border-color:var(--pri)}.chip.c-E::before{background:var(--erroSuave);border-color:var(--erro)}
+.chip.c-O::before{background:transparent;border:1px dashed var(--erro)}
+.grade.mini{gap:6px}.grade.mini .item{font-size:1.02rem;padding:4px 12px 4px 8px;cursor:default}
+.grade.mini .item:active{transform:none}
+.grade.mini.texto .item{font-size:1.05rem;padding:1px 10px 1px 4px}
+.grade.mini .item[class*=" c-"]::after{top:1px;right:2px;font-size:8px}
+.ouvindo{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--erro);margin-top:4px}
+.ouvindo span{width:8px;height:8px;border-radius:50%;background:var(--erro);animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{opacity:.25}}
+.seg{display:inline-flex;border:1px solid var(--linhaForte);border-radius:var(--raio);overflow:hidden;margin:4px 0 2px;max-width:100%}
+.seg button{background:var(--sup);border:0;border-left:1px solid var(--linhaForte);color:var(--suave);padding:7px 14px;font:inherit;font-size:.84rem;font-weight:500;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button.ativa{background:var(--tinta);color:var(--fundo)}
+.ouvido{margin-top:14px;font-size:.86rem;color:var(--suave)}.ouvido summary{cursor:pointer;font-weight:500}
+.ouvido p{font-family:var(--leitura);font-size:1rem;color:var(--tinta);background:var(--sup2);border-radius:var(--raio);padding:10px 12px;margin:8px 0 0}
+.audio{display:grid;gap:4px;margin-top:14px}.audio audio{width:100%;height:36px}
+.aviso-voz{background:var(--erroSuave);color:var(--erro);border-left:3px solid var(--erro);border-radius:0 var(--raio) var(--raio) 0;padding:10px 14px;font-size:.88rem;font-weight:500}
+
+/* ============ Resultado ============ */
+.destaque{display:grid;grid-template-columns:1fr auto;border:1px solid var(--linha);border-radius:8px;margin:16px 0 0;overflow:hidden}
+.destaque>div{padding:16px 18px}
+.destaque>div:last-child{border-left:1px solid var(--linha);text-align:right;min-width:140px}
+.destaque .mut{font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.perfil{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:4px;color:var(--tinta)}
+.nota{font-size:2.3rem;font-weight:700;letter-spacing:-.02em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums}
+.nota small{font-family:var(--sans);font-size:.9rem;font-weight:400;color:var(--suave);margin-left:2px}
+.regua{margin:0 0 18px;border:1px solid var(--linha);border-top:0;border-radius:0 0 8px 8px;padding:14px 18px 12px}
+.regua-barra{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.regua-barra span{height:8px;background:var(--sup2);border-radius:1px}
+.regua-barra span.feito{background:var(--p2)}
+.regua-barra span.aqui{background:var(--pri);position:relative}
+.regua-barra span.aqui::after{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--pri);border-bottom:0}
+.regua-rot{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px;font-size:.7rem;color:var(--suave);line-height:1.25}
+.regua-rot span.aqui{color:var(--tinta);font-weight:600}
+.destaque+.regua,.destaque:has(+.regua){border-radius:8px 8px 0 0}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.res{border:1px solid var(--linha);border-radius:8px;padding:13px 15px}
+.res .mut:first-child{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.num{font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}.num small{font-size:.8rem;font-weight:400;color:var(--suave)}
+
+/* ============ Painel ============ */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+.kpi{padding:14px 16px;border-left:1px solid var(--linha)}
+.kpi:first-child{border-left:0}
+.kpi .mut{display:block;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.kpi b{display:block;font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.barras{display:grid;grid-template-columns:minmax(110px,30%) 1fr auto;gap:9px 14px;align-items:center;font-size:.88rem}
+.trilho{background:transparent;height:14px;border-bottom:1px solid var(--linha)}
+.barra{height:12px;min-width:2px;border-radius:0 4px 4px 0;background:var(--pri)}
+.barras>.mut{font-variant-numeric:tabular-nums;color:var(--tinta);font-size:.84rem}
+.rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+th{color:var(--suave);font-weight:600;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;border-bottom-color:var(--linhaForte)}
+tbody tr:hover td{background:var(--sup2)}
+tr.inativo td{opacity:.5}
+.sobe{color:var(--ok);font-weight:600}.desce{color:var(--erro);font-weight:600}.igual{color:var(--suave)}
+.atencao{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--erro);color:#fff;font-size:.68rem;font-weight:700;vertical-align:1px;margin-left:4px}
+
+/* ============ Abas, grupos, avisos ============ */
+.sub{display:flex;gap:2px;flex-wrap:wrap;margin:10px 12px 0;border-bottom:1px solid var(--linha)}
+.sub button{background:none;border:0;border-bottom:2px solid transparent;color:var(--suave);padding:10px 14px;font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;margin-bottom:-1px}
+.sub button:hover{color:var(--tinta)}
+.sub button.ativa{color:var(--pri);border-bottom-color:var(--pri)}
+.aviso{background:var(--sup);border:1px solid var(--linha);border-left:3px solid var(--marca);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.aviso span{color:var(--suave);font-size:.88rem}
+.aviso .btn{margin:0}
+.tag{display:inline-block;font-size:.66rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;padding:3px 7px;background:var(--sup2);color:var(--suave);vertical-align:middle}
+.tag.reforco{background:var(--erroSuave);color:var(--erro)}
+.grupo{border-left:4px solid var(--pri)}
+.ativ{border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;margin-top:10px;font-size:.9rem}
+.ativ b{display:block;font-size:.95rem}
+.perg{border:1px solid var(--linha);border-radius:8px;padding:14px;margin-top:12px}
+.perg ol{margin:8px 0 0;padding-left:22px}
+.perg li.certa{font-weight:600;color:var(--ok)}
+details summary{cursor:pointer}
+
+#toasts{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+.toast{background:var(--tinta);color:var(--fundo);border-radius:var(--raio);padding:11px 14px;font-size:.9rem;box-shadow:var(--sombraAlta);animation:subir .2s ease-out;pointer-events:auto}
+.toast.saindo{opacity:0;transition:.25s}
+@keyframes subir{from{opacity:0;transform:translateY(8px)}}
+@media (min-width:960px){#toasts{bottom:28px;left:auto;right:28px;transform:none}}
+
+/* ============ Login ============ */
+#telaLogin{min-height:100vh;background:var(--sup)}
+.login-wrap{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+.login-arte{background:var(--lat);color:var(--latTx);padding:22px 20px 26px;padding-top:max(22px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:22px;position:relative;overflow:hidden}
+.arte-topo{display:flex;align-items:center;gap:11px;font-size:.82rem;line-height:1.3}
+.arte-topo b{display:block;color:var(--latForte);font-size:.92rem}
+.folha{display:none}
+.arte-legenda{margin:0;max-width:40ch;font-size:1.2rem;font-weight:500;line-height:1.4;letter-spacing:-.01em;color:var(--latForte)}
+.arte-legenda em{font-style:normal;color:var(--marca)}
+.login{width:100%;max-width:400px;margin:0 auto;padding:30px 22px 40px;align-self:start}
+.login h1{margin:0 0 4px;font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.login .rodape{margin-top:28px;padding-top:16px;border-top:1px solid var(--linha);font-size:.8rem;color:var(--suave)}
+@media (min-width:960px){
+  .login-wrap{grid-template-columns:minmax(0,1.1fr) minmax(420px,.9fr);grid-template-rows:none}
+  .login-arte{padding:40px 56px;min-height:100vh;justify-content:space-between}
+  .folha{display:block}
+  .arte-legenda{font-size:1.45rem}
+  .login{align-self:center;padding:40px}
+}
+/* folha de registro ilustrativa (marcações aparecem uma vez, como a caneta do aplicador) */
+.folha{background:#FBFAF6;color:#1B1F24;border-radius:3px;max-width:560px;width:100%;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);padding:22px 26px 18px;font-size:.8rem;transform:rotate(-1.2deg)}
+.folha-cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #1B1F24;padding-bottom:8px;margin-bottom:6px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.68rem;color:#4A5059}
+.folha-cab .t{font-variant-numeric:tabular-nums;font-size:.95rem;letter-spacing:0;color:#B3261E}
+.folha-lista{display:grid;grid-template-columns:repeat(4,1fr);gap:0 18px;margin:0;padding:0;list-style:none}
+.folha-lista li{height:40px;border-bottom:1px solid #E4E1D8;display:flex;align-items:center;gap:6px;font-family:var(--leitura);font-size:1.25rem;position:relative;opacity:0;animation:aparece .01s forwards;animation-delay:calc(var(--i) * .09s)}
+.folha-lista li i{font-style:normal;font-family:var(--sans);font-size:.62rem;font-weight:700;color:#B3261E;opacity:0;animation:aparece .3s forwards;animation-delay:calc(1.2s + var(--i) * .12s)}
+.folha-lista li.e s{text-decoration:none;background:linear-gradient(#B3261E,#B3261E) no-repeat 0 55%/0% 2px;animation:riscar .35s forwards;animation-delay:calc(1.2s + var(--i) * .12s)}
+.folha-lista li.ok i{color:#2E7656}
+@keyframes aparece{to{opacity:1}}
+@keyframes riscar{to{background-size:100% 2px}}
+.folha-pe{display:flex;gap:22px;border-top:1.5px solid #1B1F24;margin-top:8px;padding-top:9px;font-size:.7rem;color:#4A5059;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.folha-pe b{font-size:.95rem;color:#1B1F24;letter-spacing:0;margin-left:4px;font-variant-numeric:tabular-nums}
+
+@media (max-width:640px){
+  .tres,.duas{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--linha)}
+  .card{padding:16px 15px;margin:12px 10px}
+  .timer{width:72px;height:72px;font-size:1.1rem}
+  .item{font-size:1.35rem;padding:7px 12px}
+  .pagina{padding:18px 14px 2px}.pagina h1{font-size:1.4rem}.pagina p{display:none}
+  .regua-rot{font-size:.62rem}
+  .perfil{font-size:1.45rem}.nota{font-size:2rem}
+  .destaque>div:last-child{min-width:110px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .folha-lista li,.folha-lista li i{opacity:1}
+  .folha-lista li.e s{background-size:100% 2px}
+}
+@media print{
+  .lateral,.topo-movel,#navMovel,#toasts,.acoes,.btn{display:none!important}
+  #app{display:block}.card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 24 24"><path d="M5 7h9M5 12h11M5 17h6" stroke="#15202A" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="m14.5 16.6 2.1 2.1 3.9-4.4" stroke="#C98A1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</defs></svg>
+<div id="telaLogin" class="hidden">
+  <div class="login-wrap">
+    <section class="login-arte" aria-hidden="true">
+      <div class="arte-topo"><div class="marca"><svg><use href="#logo"/></svg></div><div><b id="loginSistema">Avaliação de Fluência</b><span id="loginRede">Secretaria Municipal de Educação</span></div></div>
+      <div class="folha">
+        <div class="folha-cab"><span>Lista de palavras · 2º ano</span><span class="t">0:41</span></div>
+        <ol class="folha-lista">
+          <li class="ok" style="--i:0">casa</li><li class="ok" style="--i:1">bola</li><li class="ok" style="--i:2">janela</li><li class="e" style="--i:3"><s>girafa</s><i>E</i></li>
+          <li class="ok" style="--i:4">menino</li><li style="--i:5">cavalo<i style="color:#946200">H</i></li><li class="ok" style="--i:6">sapato</li><li class="ok" style="--i:7">tomate</li>
+          <li class="e" style="--i:8"><s>palhaço</s><i>E</i></li><li class="ok" style="--i:9">panela</li><li style="--i:10">blusa<i style="color:#1D4F6E">A</i></li><li class="ok" style="--i:11">escola</li>
+        </ol>
+        <div class="folha-pe"><span>Lidas<b>12</b></span><span>Acertos<b>10</b></span><span>Precisão<b>83%</b></span></div>
+      </div>
+      <p class="arte-legenda">A leitura de cada aluno, registrada <em>palavra por palavra</em>, para orientar o que ensinar em seguida.</p>
+    </section>
+    <div class="login">
+      <h1 id="loginTitulo">Entrar</h1>
+      <p class="mut">Use o login e a senha cadastrados pela Secretaria.</p>
+      <label for="lLogin">Login</label><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password">
+      <button class="btn grande" id="btnEntrar" onclick="entrar()">Entrar</button>
+      <p id="msgLogin" class="msg"></p>
+      <p class="rodape">Acesso restrito a profissionais da rede. Esqueceu a senha? Procure a coordenação da sua escola ou a Secretaria.</p>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside class="lateral" aria-label="Menu principal">
+    <div class="lat-marca"><div class="marca"><svg><use href="#logo"/></svg></div><div><b id="latSistema"></b><span id="latRede"></span></div></div>
+    <nav id="nav" aria-label="Seções do sistema"></nav>
+    <div class="lat-pe">
+      <div class="lat-usuario"><div class="avatar" id="latAvatar" aria-hidden="true"></div><div><b id="latNome"></b><span id="latPerfil"></span></div></div>
+      <button onclick="sair()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Sair</button>
+    </div>
+  </aside>
+  <header class="topo-movel">
+    <div class="marca" aria-hidden="true"><svg><use href="#logo"/></svg></div>
+    <div class="titulos"><h1 id="titulo"></h1><div class="quem" id="quem"></div></div>
+    <div class="avatar" id="avatar" aria-hidden="true"></div>
+  </header>
+  <main>
+    <div class="pagina"><div class="sobre" id="paginaGrupo"></div><h1 id="paginaTitulo"></h1><p id="paginaDesc"></p></div>
+    <div id="avisoFila"></div>
+    <section id="s_aplicar"><div id="telaAplicar"></div></section>
+    <section id="s_plano"><div id="planoTela"></div></section>
+    <section id="s_turmas"><div id="turmasTela"></div></section>
+    <section id="s_painel"><div id="painelFiltros"></div><div id="painelCorpo"></div></section>
+    <section id="s_relatorio"><div id="relatorioTela"></div></section>
+    <section id="s_conteudo"><div class="sub" id="subConteudo"></div><div id="conteudoTela"></div></section>
+    <section id="s_usuarios"><div class="card" id="usuarioForm"></div><div class="card"><h2>Usuários</h2><div id="usuarioLista" class="rolagem"></div></div></section>
+    <section id="s_conta">
+      <div class="card">
+        <h2>Alterar minha senha</h2>
+        <label for="cAtual">Senha atual</label><input id="cAtual" type="password" autocomplete="current-password">
+        <label for="cNova">Nova senha (mínimo de 6 caracteres)</label><input id="cNova" type="password" autocomplete="new-password">
+        <div class="forca" aria-hidden="true"><span id="forcaBarra"></span></div><p class="dica" id="forcaTxt"></p>
+        <label for="cConf">Repita a nova senha</label><input id="cConf" type="password" autocomplete="new-password">
+        <p class="dica" id="confTxt"></p>
+        <button class="btn grande" onclick="trocarSenha()">Alterar senha</button>
+        <p id="msgConta" class="msg"></p>
+      </div>
+    </section>
+  </main>
+  <nav id="navMovel" aria-label="Seções do sistema"></nav>
+  <div id="folhaMais" class="folha-mais hidden" onclick="if(event.target===this)fecharMais()"><div role="dialog" aria-label="Mais opções"><div class="alca"></div><div id="maisLista"></div></div></div>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+<datalist id="dlEscolas"></datalist><datalist id="dlSeries"></datalist><datalist id="dlTurmas"></datalist>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Interface: ícones, olho da senha, notificações e animações ---------- */
+const ICONE = {
+  aplicar: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  plano: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  turmas: '<circle cx="9" cy="8" r="3.3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16 4.9a3.3 3.3 0 0 1 0 6.2M18 14a5.5 5.5 0 0 1 3 5.5"/>',
+  painel: '<path d="M3 20.5h18"/><path d="M6 17V11M11 17V6M16 17v-4M20 17V9"/>',
+  relatorio: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  conteudo: '<path d="M2.5 5.5h6A3.5 3.5 0 0 1 12 9v11a2.5 2.5 0 0 0-2.5-2.5h-7Z"/><path d="M21.5 5.5h-6A3.5 3.5 0 0 0 12 9v11a2.5 2.5 0 0 1 2.5-2.5h7Z"/>',
+  usuarios: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  conta: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  mais: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  sair: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'
+};
+const svgIcone = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const OLHO_ABERTO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+const OLHO_FECHADO = '<path d="m3 3 18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+const SEM_MOVIMENTO = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function prepararSenhas(raiz){
+  const sel = 'input[type="password"]:not([data-olho])';
+  const lista = raiz.matches && raiz.matches(sel) ? [raiz] : [];
+  if (raiz.querySelectorAll) lista.push(...raiz.querySelectorAll(sel));
+  lista.forEach(inp => {
+    inp.dataset.olho = '1';
+    const box = document.createElement('div'); box.className = 'senha-box';
+    inp.parentNode.insertBefore(box, inp); box.appendChild(inp);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'olho';
+    const mostrar = ver => {
+      inp.type = ver ? 'text' : 'password';
+      b.innerHTML = svgIcone(ver ? OLHO_FECHADO : OLHO_ABERTO);
+      b.setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha');
+      b.setAttribute('aria-pressed', String(ver));
+    };
+    mostrar(false);
+    b.onclick = () => { mostrar(inp.type === 'password'); inp.focus(); };
+    box.appendChild(b);
+  });
+}
+function ocultarSenhas(){
+  document.querySelectorAll('input[data-olho]').forEach(inp => {
+    if (inp.type !== 'password') { const b = inp.parentNode.querySelector('.olho'); if (b) b.click(); else inp.type = 'password'; }
+  });
+}
+
+function notificar(msg){
+  const zona = $('toasts'); if (!zona) return;
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  zona.appendChild(t);
+  setTimeout(() => { t.classList.add('saindo'); setTimeout(() => t.remove(), 300); }, 4200);
+}
+window.alert = m => notificar(String(m));
+
+function animarNumeros(raiz){
+  if (SEM_MOVIMENTO || !raiz.querySelectorAll) return;
+  raiz.querySelectorAll('.nota:not([data-anim]), .kpi b:not([data-anim])').forEach(el => {
+    el.dataset.anim = '1';
+    const final = el.textContent.trim();
+    const m = final.match(/^(\d+)(?:,(\d+))?(%?)$/);
+    if (!m) return;
+    const alvo = parseFloat(m[1] + '.' + (m[2] || '0')), casas = (m[2] || '').length, t0 = performance.now();
+    const passo = t => {
+      const k = Math.min(1, (t - t0) / 850), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? (alvo * e).toFixed(casas).replace('.', ',') + m[3] : final;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  });
+}
+
+function forcaSenha(){
+  const v = $('cNova').value;
+  let pts = 0;
+  if (v.length >= 6) pts++; if (v.length >= 10) pts++;
+  if (/[a-z]/.test(v) && /[A-Z]/.test(v)) pts++; if (/\d/.test(v)) pts++; if (/[^A-Za-z0-9]/.test(v)) pts++;
+  const nivel = !v ? null : v.length < 6 ? ['Muito curta: use pelo menos 6 caracteres', 12, 'var(--erro)']
+    : pts <= 2 ? ['Fraca: misture letras e números', 38, 'var(--hes)']
+    : pts <= 3 ? ['Boa', 68, 'var(--p3)'] : ['Forte', 100, 'var(--ok)'];
+  $('forcaBarra').style.width = nivel ? nivel[1] + '%' : '0';
+  $('forcaBarra').style.background = nivel ? nivel[2] : '';
+  $('forcaTxt').textContent = nivel ? nivel[0] : '';
+  const c = $('cConf').value;
+  $('confTxt').textContent = !c ? '' : c === v ? 'As senhas são iguais.' : 'As senhas ainda não são iguais.';
+  $('confTxt').style.color = !c ? '' : c === v ? 'var(--ok)' : 'var(--erro)';
+}
+$('cNova').addEventListener('input', forcaSenha);
+$('cConf').addEventListener('input', forcaSenha);
+
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1) { prepararSenhas(n); animarNumeros(n); }
+}))).observe(document.body, { childList: true, subtree: true });
+prepararSenhas(document);
+const nf = (n, d = 1) => Number(n || 0).toFixed(d).replace('.', ',');
+const norm = v => String(v ?? '').trim().toLowerCase();
+const serieNum = v => { const m = String(v || '').match(/\d+/); return m ? m[0] : norm(v); };
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+const ORDEM_PERFIS = ['Pré-leitor 1','Pré-leitor 2','Pré-leitor 3','Pré-leitor 4','Leitor iniciante','Leitor fluente'];
+// Perfis são ordinais: escala sequencial de um só tom (claro -> escuro), definida no CSS para claro e escuro
+const COR_PERFIL = {'Pré-leitor 1':'var(--p0)','Pré-leitor 2':'var(--p1)','Pré-leitor 3':'var(--p2)','Pré-leitor 4':'var(--p3)','Leitor iniciante':'var(--p4)','Leitor fluente':'var(--p5)'};
+const PERFIS_USU = ['ADMIN','DIRETORIA','ESCOLA','EQUIPE','PROFESSOR'];
+const ABAS = {
+  ADMIN:['aplicar','plano','turmas','painel','relatorio','conteudo','usuarios','conta'],
+  DIRETORIA:['painel','relatorio','plano','conta'],
+  ESCOLA:['aplicar','plano','turmas','painel','relatorio','conta'],
+  EQUIPE:['aplicar','plano','painel','relatorio','conta'],
+  PROFESSOR:['plano','painel','relatorio','conta']
+};
+const ROTULO = { aplicar:'Aplicar', plano:'Plano da turma', turmas:'Turmas', painel:'Painel', relatorio:'Relatório do aluno', conteudo:'Conteúdo', usuarios:'Usuários', conta:'Conta' };
+const ETAPAS_LEITURA = [
+  {id:'palavras', nome:'Palavras', dica:'Peça para o aluno ler as palavras em voz alta, da esquerda para a direita.'},
+  {id:'pseudo', nome:'Pseudopalavras', dica:'Explique que são palavras inventadas e peça que leia como se fossem de verdade.'},
+  {id:'texto', nome:'Texto', dica:'Peça para o aluno ler o texto em voz alta.'}
+];
+let TOKEN = '', U = null, CFG = null, NOMES = {}, ALUNOS = [], ESCOLAS = [], TURMAS = [], TURNOS = [], CONJ = [];
+let TURMAS_LISTA = [], ALUNOS_TURMA = [], turmaEditando = null, turmaAberta = null, alunoEditando = null, escolaGestao = '', BASE_SUJA = false;
+let av = null, est = null, ultimoAplicador = '', ultimaRodada = '', ROWS = [], ULT_ORD = [], USUARIOS = [], editando = null;
+let KEYS = [];
+let ultimoModo = (() => { try { return localStorage.getItem('fluencia_modo') || 'manual'; } catch(e){ return 'manual'; } })(), ultimoGravar = false;
+let REL = { escola: '', turmaId: '', alunoId: '', limite: 5 }, REL_DADOS = null;
+const kIdx = k => { const i = KEYS.indexOf(k); if (i >= 0) return i; KEYS.push(k); return KEYS.length - 1; };
+let subAtual = 'criterios', CONJ_LISTA = [], conjEditando = null, ATIV_LISTA = [], ativEditando = null, planoTurmaId = '', enviando = false;
+
+/* ---------- Comunicação ---------- */
+// Dentro do Apps Script usa google.script.run; fora (GitHub Pages) chama o mesmo servidor pelo endereço /exec.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwfWTFF3G2--XcVq72OS4TKeQpd0c1VggByfBHzwCr68FGCQAm1daWENtdabqG5pFuLqQ/exec';
+const EM_GAS = !!(window.google && google.script && google.script.run);
+async function apiExterna(fn, args){
+  let j;
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+    j = await r.json();
+  } catch(e){ throw new Error('Falha de conexão com o servidor (failed to fetch).'); }
+  if (!j.ok) throw new Error(j.erro || 'Erro no servidor.');
+  return j.r;
+}
+function api(fn, ...args){
+  if (!EM_GAS) return apiExterna(fn, args).catch(e => { if (/Sessão expirada/.test(e.message)) sair(true); throw e; });
+  return new Promise((ok, falhou) => {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(e => {
+      const m = (e && e.message) || String(e);
+      if (/Sessão expirada/.test(m)) sair(true);
+      falhou(new Error(m));
+    })[fn](...args);
+  });
+}
+function guardar(t){ try { t ? sessionStorage.setItem('fluencia_token', t) : sessionStorage.removeItem('fluencia_token'); } catch(e){} }
+function lerToken(){ try { return sessionStorage.getItem('fluencia_token') || ''; } catch(e){ return ''; } }
+function baixar(nome, base64, mime){
+  const a = document.createElement('a');
+  a.href = 'data:' + mime + ';base64,' + base64; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Avaliações guardadas no aparelho (sem internet) ---------- */
+const FILA = 'fluencia_fila';
+function lerFila(){ try { return JSON.parse(localStorage.getItem(FILA) || '[]'); } catch(e){ return []; } }
+function gravarFila(f){ try { localStorage.setItem(FILA, JSON.stringify(f)); } catch(e){} atualizarAvisoFila(); }
+function falhaDeRede(m){ return !navigator.onLine || /network|http 0|conex|failed to fetch|timeout|timed out|offline/i.test(m || ''); }
+function atualizarAvisoFila(){
+  const f = lerFila(); const box = $('avisoFila'); if (!box) return;
+  if (!f.length || !TOKEN) { box.innerHTML = ''; return; }
+  const comErro = f.filter(x => x.erro);
+  box.innerHTML = `<div class="aviso"><div><b>${f.length === 1 ? '1 avaliação guardada' : f.length + ' avaliações guardadas'} neste aparelho</b><br><span>${enviando ? 'Enviando…' : 'Aguardando envio para a planilha.'}</span></div><button class="btn mini" onclick="enviarFila(true)" ${enviando ? 'disabled' : ''}>Enviar agora</button></div>` +
+    (comErro.length ? `<div class="card"><h3>Não foi possível enviar</h3>${comErro.map(x => `<div class="linha" style="margin-top:8px"><div>${esc(x.aluno)}, ${esc(x.dataTxt || '')}<div class="mut">${esc(x.erro)}</div></div><button class="btn sec mini" onclick="descartarFila('${esc(x.id)}')">Descartar</button></div>`).join('')}</div>` : '');
+}
+function descartarFila(id){ if (confirm('Descartar esta avaliação guardada? Ela não será enviada.')) gravarFila(lerFila().filter(x => x.id !== id)); }
+async function enviarFila(manual){
+  if (enviando || !TOKEN) return;
+  const f = lerFila(); if (!f.length) return;
+  enviando = true; atualizarAvisoFila();
+  let enviadas = 0, rede = false;
+  for (const item of f) {
+    if (item.erro && !manual) continue;
+    try { await api('salvarAvaliacao', TOKEN, item); enviadas++; gravarFila(lerFila().filter(x => x.id !== item.id)); }
+    catch(e){
+      if (!TOKEN) break;
+      if (falhaDeRede(e.message)) { rede = true; break; }
+      gravarFila(lerFila().map(x => x.id === item.id ? Object.assign(x, { erro: e.message }) : x));
+    }
+  }
+  enviando = false; atualizarAvisoFila();
+  if (manual) alert(rede ? 'Ainda sem conexão. As avaliações continuam guardadas no aparelho.' : (enviadas === 1 ? '1 avaliação enviada.' : enviadas + ' avaliações enviadas.'));
+  if (enviadas) BASE_SUJA = true;
+}
+window.addEventListener('online', () => enviarFila());
+
+/* ---------- Login ---------- */
+function telaLogin(msg){
+  try { const m = JSON.parse(localStorage.getItem('fluencia_marca') || 'null'); if (m) { $('loginSistema').textContent = m.sistema || ''; $('loginRede').textContent = m.rede || ''; } } catch(e){}
+  $('app').classList.add('hidden'); $('telaLogin').classList.remove('hidden');
+  $('msgLogin').textContent = msg || ''; $('lSenha').value = ''; ocultarSenhas();
+}
+async function entrar(){
+  const login = $('lLogin').value.trim(), senha = $('lSenha').value;
+  if (!login || !senha) { $('msgLogin').textContent = 'Preencha login e senha.'; return; }
+  $('btnEntrar').disabled = true; $('msgLogin').textContent = 'Entrando…';
+  try { const d = await api('login', login, senha); TOKEN = d.token; guardar(TOKEN); montar(d); }
+  catch(e){ $('msgLogin').textContent = e.message; }
+  finally { $('btnEntrar').disabled = false; }
+}
+$('lSenha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+function sair(expirou){
+  const t = TOKEN; TOKEN = ''; guardar(''); pararTimer(); av = null;
+  if (t && !expirou) api('logout', t).catch(() => {});
+  telaLogin(expirou ? 'Sua sessão expirou. Entre de novo.' : '');
+}
+
+function preencherListas(){
+  const opt = arr => [...new Set(arr.filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR')).map(v => `<option value="${esc(v)}">`).join('');
+  $('dlEscolas').innerHTML = opt(ESCOLAS);
+  $('dlSeries').innerHTML = opt(TURMAS.map(t => t.serie).concat(ROWS.map(r => r.serie)));
+  $('dlTurmas').innerHTML = opt(TURMAS.map(t => t.turma).concat(ROWS.map(r => r.turma)));
+}
+const escolaFixa = () => (U.perfil === 'ESCOLA' || U.perfil === 'PROFESSOR') ? U.escola : (U.perfil === 'EQUIPE' ? (U.escola || '') : '');
+
+function montar(d){
+  U = d.user; CFG = d.config; NOMES = d.nomes; ALUNOS = d.alunos; ESCOLAS = d.escolas; TURMAS = d.turmas; TURNOS = d.turnos; CONJ = d.conjuntos || []; ROWS = [];
+  $('telaLogin').classList.add('hidden'); $('app').classList.remove('hidden');
+  atualizarCabecalho(); preencherListas(); montarFiltros();
+  montarNavegacao();
+  abrirAba(ABAS[U.perfil][0]);
+  atualizarAvisoFila(); enviarFila();
+}
+function atualizarCabecalho(){
+  const iniciais = String(U.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  $('titulo').textContent = NOMES.sistema; $('loginSistema').textContent = NOMES.sistema; $('latSistema').textContent = NOMES.sistema;
+  $('loginRede').textContent = NOMES.rede || ''; $('latRede').textContent = NOMES.rede || '';
+  $('quem').textContent = U.nome + ', ' + NOMES[U.perfil] + (U.escola ? ' (' + U.escola + ')' : '');
+  $('latNome').textContent = U.nome; $('latPerfil').textContent = NOMES[U.perfil] + (U.escola ? ' · ' + U.escola : '');
+  $('avatar').textContent = iniciais; $('latAvatar').textContent = iniciais;
+  try { localStorage.setItem('fluencia_marca', JSON.stringify({ sistema: NOMES.sistema, rede: NOMES.rede })); } catch(e){}
+}
+/* Barra lateral agrupada (computador) e barra inferior com "Mais" (celular) */
+const GRUPOS = [['Avaliação', ['aplicar']], ['Acompanhamento', ['painel', 'relatorio', 'plano']], ['Cadastros', ['turmas']], ['Administração', ['conteudo', 'usuarios']], ['Conta', ['conta']]];
+const DESC = {
+  aplicar: 'Aplique a leitura de palavras, pseudopalavras e texto, com perguntas de compreensão.',
+  plano: 'Alunos agrupados pelo perfil leitor, com a meta de cada grupo e atividades sugeridas.',
+  turmas: 'Cadastro de turmas e alunos de cada escola.',
+  painel: 'Resultados consolidados por escola, turma e rodada, com a evolução de cada aluno.',
+  relatorio: 'Histórico, diagnóstico palavra por palavra e próximos passos de cada aluno.',
+  conteudo: 'Critérios de classificação, textos de leitura e atividades por perfil.',
+  usuarios: 'Quem acessa o sistema e o que cada perfil pode fazer.',
+  conta: 'Seus dados de acesso.'
+};
+const grupoDe = id => (GRUPOS.find(g => g[1].includes(id)) || [''])[0];
+function montarNavegacao(){
+  const minhas = ABAS[U.perfil];
+  const botao = id => `<button data-aba="${id}">${svgIcone(ICONE[id] || '')}<span>${ROTULO[id]}</span></button>`;
+  $('nav').innerHTML = GRUPOS.map(([nome, ids]) => { const l = ids.filter(id => minhas.includes(id));
+    return l.length ? `<div class="grupo-nav"><div>${nome}</div>${l.map(botao).join('')}</div>` : ''; }).join('');
+  const prioridade = ['aplicar', 'painel', 'relatorio', 'plano', 'turmas', 'conteudo', 'usuarios'];
+  const fixas = prioridade.filter(id => minhas.includes(id));
+  const visiveis = fixas.length > 4 ? fixas.slice(0, 3) : fixas, resto = minhas.filter(id => !visiveis.includes(id));
+  $('navMovel').innerHTML = visiveis.map(botao).join('') + `<button data-mais="1">${svgIcone(ICONE.mais)}<span>Mais</span></button>`;
+  $('maisLista').innerHTML = resto.map(botao).join('') + `<hr><button onclick="fecharMais();sair()">${svgIcone(ICONE.sair)}<span>Sair</span></button>`;
+  document.querySelectorAll('#nav button, #navMovel button[data-aba], #maisLista button[data-aba]').forEach(b => b.onclick = () => { fecharMais(); abrirAba(b.dataset.aba); });
+  $('navMovel').querySelector('[data-mais]').onclick = () => $('folhaMais').classList.remove('hidden');
+}
+function fecharMais(){ $('folhaMais').classList.add('hidden'); }
+function abrirAba(id){
+  document.querySelectorAll('#nav button, #navMovel button, #maisLista button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === id));
+  const mais = $('navMovel').querySelector('[data-mais]');
+  if (mais) mais.classList.toggle('ativa', !!$('maisLista').querySelector(`[data-aba="${id}"]`));
+  $('paginaGrupo').textContent = grupoDe(id); $('paginaTitulo').textContent = ROTULO[id]; $('paginaDesc').textContent = DESC[id] || '';
+  Object.keys(ROTULO).forEach(k => $('s_' + k).classList.toggle('hidden', k !== id));
+  const sec = $('s_' + id); sec.classList.remove('entra'); void sec.offsetWidth; sec.classList.add('entra');
+  window.scrollTo({ top: 0 });
+  if (id === 'aplicar' && !av) {
+    if (BASE_SUJA) { BASE_SUJA = false; $('telaAplicar').innerHTML = '<div class="card">Carregando…</div>'; recarregarBase().then(telaInicial).catch(() => {}); }
+    else telaInicial();
+  }
+  if (id === 'plano') telaPlano();
+  if (id === 'turmas') { turmaAberta = null; turmaEditando = null; carregarTurmas(); }
+  if (id === 'painel') carregarPainel();
+  if (id === 'relatorio') telaRelatorio();
+  if (id === 'conteudo') abrirSub(subAtual);
+  if (id === 'usuarios') carregarUsuarios();
+}
+
+/* ---------- Cálculo local (mesmo critério do servidor) ---------- */
+function etapaLocal(e){
+  const lidos = Math.max(0, Number(e && e.lidos) || 0), erros = Math.min(lidos, Math.max(0, Number(e && e.erros) || 0));
+  const tempo = Math.max(1, Number(e && e.tempo) || 1), acertos = lidos - erros;
+  return { lidos, erros, tempo, acertos, porMinuto: Math.round(acertos * 60 / tempo) };
+}
+function calcularLocal(etapas){
+  const c = CFG.criterios, p = etapaLocal(etapas.palavras), ps = etapaLocal(etapas.pseudo), t = etapaLocal(etapas.texto);
+  let perfil;
+  if (p.acertos === 0) perfil = ORDEM_PERFIS[0];
+  else if (p.porMinuto < c.cortePalavras) perfil = ORDEM_PERFIS[1];
+  else if (ps.porMinuto < c.cortePseudo) perfil = ORDEM_PERFIS[2];
+  else if (t.porMinuto < c.corteTextoIniciante) perfil = ORDEM_PERFIS[3];
+  else if (t.porMinuto < c.corteTextoFluente) perfil = ORDEM_PERFIS[4];
+  else perfil = ORDEM_PERFIS[5];
+  const parte = (v, m) => m > 0 ? Math.min(1, v / m) : 0, soma = (c.pesoPalavras + c.pesoPseudo + c.pesoTexto) || 1;
+  const nota = 10 * (c.pesoPalavras * parte(p.porMinuto, c.metaPalavras) + c.pesoPseudo * parte(ps.porMinuto, c.metaPseudo) + c.pesoTexto * parte(t.porMinuto, c.metaTexto)) / soma;
+  return { palavras: p, pseudo: ps, texto: t, perfil, nota: Math.round(nota * 10) / 10 };
+}
+function metaDe(perfil){
+  const c = CFG.criterios;
+  return ({
+    'Pré-leitor 1': 'Ler as primeiras palavras da lista',
+    'Pré-leitor 2': 'Chegar a ' + c.cortePalavras + ' palavras por minuto',
+    'Pré-leitor 3': 'Chegar a ' + c.cortePseudo + ' pseudopalavras por minuto',
+    'Pré-leitor 4': 'Chegar a ' + c.corteTextoIniciante + ' palavras por minuto no texto',
+    'Leitor iniciante': 'Chegar a ' + c.corteTextoFluente + ' palavras por minuto no texto',
+    'Leitor fluente': 'Manter a fluência e avançar na compreensão'
+  })[perfil] || '';
+}
+
+/* ---------- Aplicar ---------- */
+const rotTurma = t => `${t.serie} ${t.turma}, ${t.turno}`;
+const ordTurma = (a, b) => [a.serie, a.turno, a.turma].join('|').localeCompare([b.serie, b.turno, b.turma].join('|'), 'pt-BR');
+async function recarregarBase(){
+  const d = await api('getInicio', TOKEN);
+  TURMAS = d.turmas; ALUNOS = d.alunos; ESCOLAS = d.escolas; CONJ = d.conjuntos || []; preencherListas(); montarFiltros();
+}
+function conjuntoAuto(serie, rodada){
+  const sn = serieNum(serie);
+  return CONJ.find(c => c.serie && serieNum(c.serie) === sn && c.rodada === rodada)
+    || CONJ.find(c => c.serie && serieNum(c.serie) === sn && !c.rodada)
+    || CONJ.find(c => !c.serie && c.rodada === rodada) || null;
+}
+function telaInicial(){
+  pararTimer(); liberarAudio(); av = null;
+  if (!TURMAS.length) {
+    $('telaAplicar').innerHTML = `<div class="card"><h2>Nova avaliação</h2><p class="mut">Nenhuma turma cadastrada ainda. Crie as turmas e os alunos antes de aplicar.</p>${U.perfil === 'EQUIPE' ? '<p class="mut">Peça à coordenação da escola ou à Secretaria para cadastrar as turmas.</p>' : `<button class="btn grande" onclick="abrirAba('turmas')">Cadastrar turmas</button>`}</div>`;
+    return;
+  }
+  const escolas = [...new Set(TURMAS.map(t => t.escola))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const rod = ultimaRodada || CFG.rodadaAtual;
+  $('telaAplicar').innerHTML = `
+  <div class="card">
+    <h2>Nova avaliação</h2>
+    <div class="duas">
+      <div><label for="escola">Escola</label>
+      <select id="escola" onchange="atualizarTurmasSel()" ${escolas.length === 1 ? 'disabled' : ''}>${escolas.map(e => `<option>${esc(e)}</option>`).join('')}</select></div>
+      <div><label for="turmaSel">Turma</label><select id="turmaSel" onchange="atualizarAlunosSel()"></select></div>
+      <div><label for="alunoSel">Aluno</label><select id="alunoSel"></select></div>
+      <div><label for="rodadaSel">Rodada</label>
+      <select id="rodadaSel" onchange="atualizarConjSel()">${CFG.rodadas.map(r => `<option ${r === rod ? 'selected' : ''}>${esc(r)}</option>`).join('')}<option value="">Sem rodada</option></select></div>
+      <div><label for="conjSel">Textos da leitura</label><select id="conjSel"></select></div>
+      <div><label for="aplicador">Aplicador</label><input id="aplicador" value="${esc(ultimoAplicador || U.nome)}"></div>
+    </div>
+    <label for="modoSel">Registro da leitura</label>
+    <select id="modoSel" onchange="dicaModo()">
+      <option value="manual">Manual: o aplicador toca nas palavras erradas</option>
+      <option value="voz" ${VOZ_OK ? '' : 'disabled'}>Por voz: o sistema ouve e classifica cada palavra${VOZ_OK ? '' : (MIC_BLOQ ? ' (microfone bloqueado nesta página)' : ' (indisponível neste navegador)')}</option>
+    </select>
+    <div class="dica" id="dicaModo"></div>
+    <label class="check"><input id="gravarChk" type="checkbox" ${GRAVA_OK && ultimoGravar ? 'checked' : ''} ${GRAVA_OK ? '' : 'disabled'}> Gravar o áudio da leitura para conferir antes de confirmar (fica só neste aparelho)${GRAVA_OK ? '' : (MIC_BLOQ ? ': indisponível, o Google bloqueia o microfone nesta página' : ': indisponível neste navegador')}</label>
+    <button class="btn grande" onclick="comecar()">Começar avaliação</button>
+  </div>`;
+  $('modoSel').value = VOZ_OK && ultimoModo === 'voz' ? 'voz' : 'manual';
+  dicaModo();
+  atualizarTurmasSel();
+}
+function dicaModo(){
+  const voz = $('modoSel').value === 'voz';
+  $('dicaModo').textContent = voz
+    ? 'O sistema ouve o aluno e classifica cada palavra como correta, hesitação, autocorreção, erro ou omitida; você confere e corrige antes de confirmar. Precisa de internet e funciona melhor no Google Chrome. O áudio é processado pelo serviço de reconhecimento de voz do navegador. Pseudopalavras são reconhecidas com menos precisão: confira com atenção.' + (navigator.onLine ? '' : ' Sem internet agora: use o modo manual.')
+    : (VOZ_OK ? 'Você marca os erros tocando nas palavras durante a leitura.'
+      : MIC_BLOQ ? 'Você marca os erros tocando nas palavras. A leitura por voz e a gravação estão desligadas porque o Google Apps Script não libera o microfone para esta página.'
+      : 'Você marca os erros tocando nas palavras. Para usar a leitura por voz, abra o sistema no Google Chrome.');
+}
+function atualizarTurmasSel(){
+  const e = $('escola').value;
+  const l = TURMAS.filter(t => t.escola === e).sort(ordTurma);
+  $('turmaSel').innerHTML = '<option value="">Escolha a turma</option>' + l.map(t => `<option value="${esc(t.id)}">${esc(rotTurma(t))}</option>`).join('');
+  atualizarAlunosSel();
+}
+function atualizarAlunosSel(){
+  const id = $('turmaSel').value;
+  const l = ALUNOS.filter(a => a.turmaId === id).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  $('alunoSel').innerHTML = !id ? '<option value="">Escolha a turma primeiro</option>'
+    : !l.length ? '<option value="">Turma sem alunos. Cadastre na aba Turmas.</option>'
+    : '<option value="">Escolha o aluno</option>' + l.map(a => `<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');
+  atualizarConjSel();
+}
+function atualizarConjSel(){
+  const t = TURMAS.find(x => x.id === $('turmaSel').value);
+  const auto = t ? conjuntoAuto(t.serie, $('rodadaSel').value) : null;
+  const autoNome = auto ? auto.titulo : (CFG.textoTitulo || 'texto padrão');
+  const atual = $('conjSel').value;
+  $('conjSel').innerHTML = `<option value="">Automático pela série e rodada (${esc(autoNome)})</option><option value="__padrao">Texto padrão (${esc(CFG.textoTitulo)})</option>` +
+    CONJ.map(c => `<option value="${esc(c.id)}">${esc(c.titulo)}${c.serie ? ', ' + esc(c.serie) : ''}${c.rodada ? ', ' + esc(c.rodada) : ''}</option>`).join('');
+  if ([...$('conjSel').options].some(o => o.value === atual)) $('conjSel').value = atual;
+}
+function montarConjunto(t, rodada, escolha){
+  let c = null;
+  if (escolha && escolha !== '__padrao') c = CONJ.find(x => x.id === escolha) || null;
+  else if (!escolha) c = conjuntoAuto(t.serie, rodada);
+  if (!c) return { titulo: CFG.textoTitulo, texto: CFG.texto, palavras: CFG.palavras, pseudo: CFG.pseudopalavras, perguntas: CFG.perguntas };
+  return { titulo: c.titulo, texto: c.texto, palavras: c.palavras.length ? c.palavras : CFG.palavras,
+    pseudo: c.pseudopalavras.length ? c.pseudopalavras : CFG.pseudopalavras, perguntas: c.perguntas || [] };
+}
+function comecar(){
+  const t = TURMAS.find(x => x.id === $('turmaSel').value);
+  const a = ALUNOS.find(x => x.id === $('alunoSel').value);
+  if (!t) return alert('Escolha a turma.');
+  if (!a) return alert('Escolha o aluno.');
+  const modo = $('modoSel').value === 'voz' && VOZ_OK ? 'voz' : 'manual';
+  if (modo === 'voz' && !navigator.onLine) return alert('A leitura por voz precisa de internet. Use o modo manual.');
+  ultimoAplicador = $('aplicador').value.trim(); ultimaRodada = $('rodadaSel').value; ultimoModo = modo; ultimoGravar = GRAVA_OK && $('gravarChk').checked;
+  try { localStorage.setItem('fluencia_modo', modo); } catch(e){}
+  const conj = montarConjunto(t, ultimaRodada, $('conjSel').value);
+  const lista = ETAPAS_LEITURA.slice();
+  if (conj.perguntas.length) lista.push({ id: 'compreensao', nome: 'Compreensão' });
+  av = { id: uuid(), aluno: a.nome, alunoId: a.id, turmaId: t.id, serie: t.serie, turma: t.turma, turno: t.turno, escola: t.escola,
+    aplicador: ultimoAplicador, rodada: ultimaRodada, conj, lista, idx: 0, etapas: {}, resp: conj.perguntas.map(() => null),
+    modo, gravar: ultimoGravar, vozFalhou: '' };
+  abrirEtapa();
+}
+function abrirEtapa(){
+  liberarAudio();
+  const e = av.lista[av.idx];
+  if (e.id === 'compreensao') return desenharCompreensao();
+  const itens = e.id === 'palavras' ? av.conj.palavras : e.id === 'pseudo' ? av.conj.pseudo : av.conj.texto.split(/\s+/).filter(Boolean);
+  est = { itens, erros: new Set(), ultima: -1, decorrido: 0, fase: 'pronto', timer: null, inicio: 0, etapaId: e.id,
+    voz: av.modo === 'voz' && !av.vozFalhou, esperadas: itens.map(normPal), ajuste: {}, ultimaManual: null, auto: null, ferramenta: 'classe' };
+  desenharEtapa();
+}
+function fmt(s){ return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function classeItem(i){
+  let c = 'item';
+  if (est.voz) {
+    const cod = classeVozDe(i);
+    if (cod) c += ' c-' + cod + (duvidaDe(i) ? ' duvida' : '');
+    if (i === est.ultima) c += ' atual';
+  } else {
+    if (est.erros.has(i)) c += ' erro';
+    if (i === est.ultima) c += ' ultima';
+  }
+  if (est.ultima >= 0 && i > est.ultima && est.fase !== 'lendo') c += ' fora';
+  return c;
+}
+function desenharEtapa(){
+  const e = av.lista[av.idx], voz = est.voz;
+  const restante = Math.max(0, Math.ceil(CFG.tempoSegundos - est.decorrido));
+  const instr = voz ? {
+    pronto: e.dica + ' Toque em “Iniciar” quando ele for começar: o sistema vai ouvir a leitura e classificar cada palavra. Deixe o aparelho perto do aluno, em lugar silencioso.',
+    lendo: 'Ouvindo. As palavras mudam de cor conforme são reconhecidas. Se o sistema se enganar, toque na palavra para marcar ou desmarcar erro.',
+    processando: 'Finalizando o reconhecimento…',
+    revisar: est.ferramenta === 'ultima' ? 'Toque na última palavra que o aluno leu.'
+      : 'Confira a classificação. Toque numa palavra para trocar: Correta, Erro, Autocorreção, Hesitação, Omitida. Contorno pontilhado indica que o sistema não teve certeza: confirme pelo que você ouviu.'
+  }[est.fase] : {
+    pronto: e.dica + ' Quando ele começar, toque em “Iniciar”.',
+    lendo: 'Toque nas palavras que o aluno errar. Toque de novo para desfazer.',
+    marcar: 'Toque na última palavra que o aluno leu, ou em “Leu tudo”.'
+  }[est.fase];
+  const grade = est.itens.map((p, i) => `<span class="${classeItem(i)}" data-i="${i}">${esc(p)}</span>`).join('');
+  const botoes = {
+    pronto: `<button class="btn sec" onclick="pularEtapa()">Pular etapa</button><button class="btn" onclick="iniciarTimer()">Iniciar</button>`,
+    lendo: `<button class="btn alerta" onclick="pararTimer(true)">Parar</button>`,
+    marcar: `<button class="btn sec" onclick="leuTudo()">Leu tudo</button><button class="btn" onclick="confirmarEtapa()" ${est.ultima < 0 ? 'disabled' : ''}>Confirmar</button>`,
+    processando: '',
+    revisar: `<button class="btn sec" onclick="leuTudo()">Leu tudo</button><button class="btn" onclick="confirmarEtapa()" ${est.ultima < 0 ? 'disabled' : ''}>Confirmar</button>`
+  }[est.fase];
+  const seg = voz && est.fase === 'revisar' ? `<div class="seg" role="group" aria-label="O que o toque faz"><button class="${est.ferramenta !== 'ultima' ? 'ativa' : ''}" onclick="est.ferramenta='classe';desenharEtapa()">Corrigir classificação</button><button class="${est.ferramenta === 'ultima' ? 'ativa' : ''}" onclick="est.ferramenta='ultima';desenharEtapa()">Marcar última palavra</button></div>` : '';
+  const audio = est.audioUrl && (est.fase === 'marcar' || est.fase === 'revisar') ? `<div class="audio"><span class="mut">Áudio da leitura (só neste aparelho)</span><audio controls src="${est.audioUrl}"></audio></div>` : '';
+  const ouvido = voz && est.fase !== 'pronto' ? `<details class="ouvido"><summary>O que o sistema ouviu</summary><p id="ouvidoTxt">${esc(textoOuvido()) || '…'}</p></details>` : '';
+  $('telaAplicar').innerHTML = `
+  <div class="card">
+    <div class="linha">
+      <div><div class="mut">${esc(av.aluno)}, etapa ${av.idx + 1} de ${av.lista.length}${voz ? ', leitura por voz' : ''}</div><h2>${e.nome}</h2>${voz && est.fase === 'lendo' ? '<div class="ouvindo"><span></span>Ouvindo</div>' : ''}</div>
+      <div class="timer${restante <= 10 && est.fase === 'lendo' ? ' fim' : ''}" id="timer" role="timer" style="--p:${Math.min(1, est.decorrido / CFG.tempoSegundos).toFixed(3)}">${fmt(restante)}</div>
+    </div>
+    <p class="instr">${instr}</p>
+    ${est.vozFalhou ? `<p class="aviso-voz">${esc(est.vozFalhou)} Continue marcando os erros com toques.</p>` : ''}
+    ${seg}
+    ${e.id === 'texto' && av.conj.titulo ? `<h3>${esc(av.conj.titulo)}</h3>` : ''}
+    <div class="grade ${e.id === 'texto' ? 'texto' : ''}" id="grade">${grade}</div>
+    ${voz && (est.fase === 'lendo' || est.fase === 'revisar') ? `<div id="legendaVoz">${legendaVoz()}</div>` : ''}
+    ${audio}${ouvido}
+    <div class="acoes">${botoes}</div>
+    ${voz ? '' : `<p class="mut">Erros marcados: ${est.erros.size}</p>`}
+    ${est.fase === 'pronto' && av.idx === 0 ? '<button class="btn sec mini" onclick="telaInicial()">Cancelar avaliação</button>' : ''}
+  </div>`;
+  $('grade').onclick = ev => {
+    const el = ev.target.closest('.item'); if (!el) return;
+    const i = Number(el.dataset.i);
+    if (est.fase === 'lendo' && est.voz) {
+      const atual = classeVozDe(i);
+      est.ajuste[i] = atual === 'E' || atual === 'O' ? 'C' : 'E';
+      return atualizarGradeVoz();
+    }
+    if (est.fase === 'lendo') { est.erros.has(i) ? est.erros.delete(i) : est.erros.add(i); }
+    else if (est.fase === 'marcar') est.ultima = i;
+    else if (est.fase === 'revisar') {
+      if (est.ferramenta === 'ultima') { est.ultimaManual = i; est.ultima = i; }
+      else if (i <= est.ultima) { const atual = classeVozDe(i) || 'C'; est.ajuste[i] = CICLO[(CICLO.indexOf(atual) + 1) % CICLO.length]; }
+      else return notificar('Essa palavra está depois da última lida. Use “Marcar última palavra” para incluí-la.');
+    }
+    else return;
+    desenharEtapa();
+  };
+}
+function iniciarTimer(){
+  est.fase = 'lendo'; est.inicio = Date.now();
+  if (est.voz) iniciarVoz();
+  if (av.gravar) iniciarGravacao(est);
+  desenharEtapa();
+  est.timer = setInterval(() => {
+    est.decorrido = (Date.now() - est.inicio) / 1000;
+    const t = $('timer');
+    if (t) {
+      const r = Math.max(0, Math.ceil(CFG.tempoSegundos - est.decorrido));
+      t.textContent = fmt(r);
+      t.style.setProperty('--p', Math.min(1, est.decorrido / CFG.tempoSegundos).toFixed(3));
+      t.classList.toggle('fim', r <= 10);
+    }
+    if (est.decorrido >= CFG.tempoSegundos) pararTimer(true);
+  }, 250);
+}
+function pararTimer(marcar){
+  if (!est) return;
+  if (est.timer) {
+    clearInterval(est.timer); est.timer = null;
+    est.decorrido = Math.min(CFG.tempoSegundos, (Date.now() - est.inicio) / 1000);
+  }
+  pararGravacao(est);
+  if (est.voz && est.vozAtivo) return pararVoz(est, marcar === true);
+  if (marcar === true && est.fase === 'lendo') { est.fase = est.voz ? 'revisar' : 'marcar'; desenharEtapa(); }
+}
+function leuTudo(){ est.ultima = est.itens.length - 1; if (est.voz) est.ultimaManual = est.ultima; desenharEtapa(); }
+function confirmarEtapa(){
+  if (est.ultima < 0) return;
+  const lidos = est.ultima + 1;
+  const det = est.itens.slice(0, lidos).map((w, i) => {
+    const c = est.voz ? (classeVozDe(i) || 'C') : (est.erros.has(i) ? 'E' : 'C');
+    const disse = est.voz && est.auto && (c === 'E' || c === 'A') ? est.auto.disse[i] : '';
+    return disse ? [w, c, disse] : [w, c];
+  });
+  const erros = det.filter(x => x[1] === 'E' || x[1] === 'O').length;
+  av.etapas[av.lista[av.idx].id] = { lidos, erros, tempo: Math.max(1, Math.round(est.decorrido)), det, voz: !!est.voz };
+  proxima();
+}
+function pularEtapa(){ av.etapas[av.lista[av.idx].id] = { lidos: 0, erros: 0, tempo: CFG.tempoSegundos }; proxima(); }
+function proxima(){ liberarAudio(); av.idx++; if (av.idx < av.lista.length) abrirEtapa(); else finalizar(); }
+
+/* ---------- Leitura por voz: o sistema ouve, alinha com o esperado e classifica cada palavra ---------- */
+const SR_CLASSE = window.SpeechRecognition || window.webkitSpeechRecognition;
+// O Apps Script roda a página num quadro (iframe) do Google; se o quadro não libera o microfone, voz e gravação não funcionam.
+const MIC_BLOQ = !!(document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('microphone'));
+const GRAVA_OK = !MIC_BLOQ && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const VOZ_OK = !!SR_CLASSE && !MIC_BLOQ;
+const ANDROID = /android/i.test(navigator.userAgent);
+const COD = { C: 'Correta', H: 'Hesitação', A: 'Autocorreção', E: 'Erro', O: 'Omitida' };
+const CICLO = ['C', 'E', 'A', 'H', 'O'];
+const NUM_EXT = { '0':'zero','1':'um','2':'dois','3':'tres','4':'quatro','5':'cinco','6':'seis','7':'sete','8':'oito','9':'nove','10':'dez','11':'onze','12':'doze','20':'vinte','100':'cem' };
+const BOM = 0.8, PARCIAL = 0.5;
+function normPal(s){
+  const n = String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  return NUM_EXT[n] || n.replace(/[0-9]/g, '');
+}
+const tokenizar = txt => String(txt || '').split(/[\s\-–—]+/).map(raw => ({ raw: raw.replace(/[^\p{L}\p{N}]/gu, ''), n: normPal(raw) })).filter(t => t.n);
+/** Aproxima a escrita do som, para tolerar grafias diferentes do mesmo som (ch/x, ss/ç, qu/c...). */
+function chaveFon(s){
+  return s.replace(/^h/, '').replace(/[cs]h/g, 'x').replace(/lh/g, 'li').replace(/nh/g, 'ni').replace(/qu/g, 'k').replace(/gu(?=[ei])/g, 'g')
+    .replace(/c(?=[ei])/g, 's').replace(/c/g, 'k').replace(/y/g, 'i').replace(/w/g, 'v').replace(/z$/, 's').replace(/(.)\1/g, '$1');
+}
+function lev(a, b){
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    ant = cur;
+  }
+  return ant[b.length];
+}
+function simil(a, b){
+  if (!a || !b) return 0; if (a === b) return 1;
+  const r = 1 - lev(a, b) / Math.max(a.length, b.length);
+  const fa = chaveFon(a), fb = chaveFon(b);
+  return Math.max(r, fa === fb ? 0.95 : 1 - lev(fa, fb) / Math.max(fa.length, fb.length, 1));
+}
+/**
+ * Alinha as palavras esperadas com o que foi reconhecido (programação dinâmica, como um "diff" tolerante)
+ * e classifica cada palavra: C correta, H hesitação, A autocorreção, E erro, O omitida.
+ * O aluno pode parar antes do fim: as palavras depois da última reconhecida ficam como não lidas.
+ */
+function alinhar(esperadas, toks, tempos, opc){
+  opc = opc || {};
+  const memo = opc.memo || new Map();
+  const idx = []; esperadas.forEach((w, i) => { if (w) idx.push(i); });
+  const E = idx.map(i => esperadas[i]), R = toks.map(t => t.n);
+  const n = E.length, m = R.length, W = m + 1;
+  const sim = (a, b) => { const k = a + '|' + b; let v = memo.get(k); if (v === undefined) { v = simil(a, b); memo.set(k, v); } return v; };
+  const pont = s => s >= BOM ? 3 : s >= PARCIAL ? 0.5 : -1.2;
+  const S = new Float64Array((n + 1) * W), P = new Uint8Array((n + 1) * W); // 1 par, 2 omitida, 3 inserida, 4 duas reconhecidas = uma esperada
+  for (let j = 1; j <= m; j++) { S[j] = S[j - 1] - 0.4; P[j] = 3; }
+  for (let i = 1; i <= n; i++) {
+    S[i * W] = S[(i - 1) * W] - 1; P[i * W] = 2;
+    for (let j = 1; j <= m; j++) {
+      let best = S[(i - 1) * W + j - 1] + pont(sim(E[i - 1], R[j - 1])), p = 1;
+      const om = S[(i - 1) * W + j] - 1; if (om > best) { best = om; p = 2; }
+      const ins = S[i * W + j - 1] - (j >= 2 && R[j - 1] === R[j - 2] ? 0.1 : 0.4); if (ins > best) { best = ins; p = 3; } // repetir a palavra custa pouco
+      if (j >= 2 && E[i - 1].length > 3) { const mg = S[(i - 1) * W + j - 2] + (sim(E[i - 1], R[j - 2] + R[j - 1]) >= BOM ? 3.2 : -9); if (mg > best) { best = mg; p = 4; } }
+      S[i * W + j] = best; P[i * W + j] = p;
+    }
+  }
+  let bi = 0; for (let i = 1; i <= n; i++) if (S[i * W + m] > S[bi * W + m]) bi = i;
+  const ops = []; let i = bi, j = m;
+  while (i > 0 || j > 0) {
+    const p = P[i * W + j];
+    if (p === 1) { ops.push({ t: 'm', k: i - 1, j: j - 1 }); i--; j--; }
+    else if (p === 4) { ops.push({ t: 'm', k: i - 1, j: j - 2, j2: j - 1 }); i--; j -= 2; }
+    else if (p === 2) { ops.push({ t: 'o', k: i - 1 }); i--; }
+    else { ops.push({ t: 'i', j: j - 1 }); j--; }
+  }
+  ops.reverse();
+  const N = esperadas.length, cls = Array(N).fill(null), disse = Array(N).fill(''), duvida = Array(N).fill(false);
+  const pausa = (opc.pausa || 3) * 1000;
+  let ultK = -1, tAnt = null, antes = null;
+  ops.forEach(op => {
+    if (op.t === 'i') { antes = op; return; }
+    const real = idx[op.k];
+    if (op.t === 'o') {
+      // O reconhecimento costuma "engolir" palavras curtas (e, a, de, um): fica como correta, mas para conferir.
+      cls[real] = E[op.k].length <= 3 ? 'C' : 'O'; duvida[real] = true; antes = null; return;
+    }
+    const junto = op.j2 != null;
+    const s = junto ? sim(E[op.k], R[op.j] + R[op.j2]) : sim(E[op.k], R[op.j]);
+    const t = tempos[op.j];
+    if (s >= BOM) {
+      cls[real] = 'C';
+      if (antes && antes.j === op.j - 1) {
+        const sa = sim(E[op.k], R[antes.j]);
+        if (sa >= 0.4 && sa < BOM) { cls[real] = 'A'; disse[real] = toks[antes.j].raw; }
+      }
+      if (cls[real] === 'C' && tAnt != null && t != null && t - tAnt > pausa) cls[real] = 'H';
+    } else {
+      cls[real] = 'E'; disse[real] = junto ? toks[op.j].raw + ' ' + toks[op.j2].raw : toks[op.j].raw;
+      duvida[real] = s >= PARCIAL || !!opc.pseudo;
+    }
+    if (t != null) tAnt = t;
+    ultK = op.k; antes = null;
+  });
+  const ultima = ultK >= 0 ? idx[ultK] : -1;
+  for (let x = 0; x < N; x++) {
+    if (x > ultima) { cls[x] = null; disse[x] = ''; duvida[x] = false; }
+    else if (!cls[x]) cls[x] = 'C'; // pontuação solta no texto
+  }
+  return { cls, disse, duvida, ultima };
+}
+function classeVozDe(i){
+  if (est.ajuste[i]) return est.ajuste[i];
+  if (est.auto && est.auto.cls[i]) return est.auto.cls[i];
+  return i <= est.ultima ? 'C' : null;
+}
+function duvidaDe(i){
+  if (est.ajuste[i]) return false;
+  if (est.auto && i <= est.auto.ultima) return est.auto.duvida[i];
+  return i <= est.ultima;
+}
+function contagem(){
+  const n = { C: 0, H: 0, A: 0, E: 0, O: 0 };
+  for (let i = 0; i <= est.ultima; i++) n[classeVozDe(i) || 'C']++;
+  return n;
+}
+function legendaVoz(){ const n = contagem(); return `<div class="legenda">${CICLO.map(k => `<span class="chip c-${k}">${COD[k]}: <b>${n[k]}</b></span>`).join('')}</div>`; }
+const textoOuvido = () => (est.vozFinal || []).concat(est.vozSessao || []).map(t => t.raw).join(' ');
+function calcularVoz(meu){
+  meu.auto = alinhar(meu.esperadas, (meu.vozFinal || []).concat(meu.vozSessao || []), meu.vozTempos || [],
+    { memo: meu.memo, pausa: CFG.pausaHesitacao, pseudo: meu.etapaId === 'pseudo' });
+  meu.ultima = meu.ultimaManual != null ? meu.ultimaManual : meu.auto.ultima;
+}
+function atualizarGradeVoz(){
+  const g = $('grade'); if (!g || !est || !est.voz) return;
+  g.querySelectorAll('.item').forEach(el => { el.className = classeItem(Number(el.dataset.i)); });
+  if ($('legendaVoz')) $('legendaVoz').innerHTML = legendaVoz();
+  if ($('ouvidoTxt')) $('ouvidoTxt').textContent = textoOuvido() || '…';
+  const atual = g.querySelector('.atual');
+  if (atual) { const b = atual.getBoundingClientRect(); if (b.bottom > innerHeight - 90 || b.top < 70) atual.scrollIntoView({ block: 'center', behavior: SEM_MOVIMENTO ? 'auto' : 'smooth' }); }
+}
+function agendarAlinhamento(meu){
+  if (meu.agendado) return;
+  meu.agendado = setTimeout(() => {
+    meu.agendado = null;
+    if (est !== meu || !meu.voz || meu.fase !== 'lendo') return;
+    calcularVoz(meu); atualizarGradeVoz();
+    // Leu até a última palavra: encerra sozinho logo depois
+    if (meu.auto.ultima === meu.itens.length - 1 && !meu.autoFim)
+      meu.autoFim = setTimeout(() => { if (est === meu && meu.fase === 'lendo') pararTimer(true); }, 1500);
+  }, 250);
+}
+function iniciarVoz(){
+  const meu = est;
+  Object.assign(meu, { vozFinal: [], vozSessao: [], vozTempos: [], vozAtivo: true, memo: new Map() });
+  const nova = () => {
+    let r;
+    try { r = new SR_CLASSE(); } catch(e){ return falhaVoz(meu, 'O reconhecimento de voz não está disponível neste navegador.'); }
+    r.lang = 'pt-BR'; r.interimResults = true; r.maxAlternatives = 1;
+    r.continuous = !ANDROID; // no Android o modo contínuo repete trechos; lá cada fala é uma sessão
+    r.onresult = ev => {
+      if (est !== meu || !meu.vozAtivo && !meu.aoTerminar) return;
+      const toks = [];
+      for (let k = 0; k < ev.results.length; k++) toks.push(...tokenizar(ev.results[k][0].transcript));
+      meu.vozSessao = toks;
+      const total = meu.vozFinal.length + toks.length, agora = Date.now() - meu.inicio;
+      for (let k = meu.vozTempos.length; k < total; k++) meu.vozTempos[k] = agora;
+      agendarAlinhamento(meu);
+    };
+    r.onerror = ev => {
+      if (est !== meu) return;
+      const msg = { 'not-allowed': 'O navegador não liberou o microfone.', 'service-not-allowed': 'O navegador não liberou o reconhecimento de voz.',
+        'audio-capture': 'Nenhum microfone encontrado.', network: 'O reconhecimento de voz precisa de internet e a conexão falhou.',
+        'language-not-supported': 'O reconhecimento de voz deste aparelho não tem português.' }[ev.error];
+      if (msg) falhaVoz(meu, msg); // no-speech e aborted: segue ouvindo
+    };
+    r.onend = () => {
+      meu.vozFinal = meu.vozFinal.concat(meu.vozSessao); meu.vozSessao = [];
+      if (meu.vozAtivo && est === meu && meu.fase === 'lendo') setTimeout(() => { if (meu.vozAtivo && est === meu && meu.fase === 'lendo') nova(); }, 60);
+      else if (meu.aoTerminar) meu.aoTerminar();
+    };
+    meu.rec = r;
+    try { r.start(); } catch(e){ falhaVoz(meu, 'Não foi possível iniciar o reconhecimento de voz.'); }
+  };
+  nova();
+}
+function pararVoz(meu, revisar){
+  meu.vozAtivo = false; clearTimeout(meu.autoFim);
+  if (!revisar) { try { meu.rec && meu.rec.abort(); } catch(e){} return; }
+  meu.fase = 'processando'; desenharEtapa();
+  let feito = false;
+  meu.aoTerminar = () => {
+    if (feito) return; feito = true; meu.aoTerminar = null;
+    if (est !== meu) return;
+    calcularVoz(meu); meu.fase = 'revisar'; meu.ferramenta = 'classe'; desenharEtapa();
+  };
+  try { meu.rec ? meu.rec.stop() : meu.aoTerminar(); } catch(e){ meu.aoTerminar(); }
+  setTimeout(() => meu.aoTerminar && meu.aoTerminar(), 2500); // se o navegador não avisar o fim
+}
+function falhaVoz(meu, msg){
+  if (!meu.voz) return;
+  meu.vozAtivo = false; meu.voz = false; meu.auto = null; meu.ajuste = {};
+  try { meu.rec && meu.rec.abort(); } catch(e){}
+  av.vozFalhou = msg; meu.vozFalhou = msg;
+  if (est === meu) { if (meu.fase === 'processando' || meu.fase === 'revisar') meu.fase = 'marcar'; desenharEtapa(); }
+}
+
+/* Gravação opcional do áudio, só para o aplicador conferir antes de confirmar. Não é enviada. */
+async function iniciarGravacao(meu){
+  if (!navigator.mediaDevices || !window.MediaRecorder) return notificar('Este navegador não grava áudio. A leitura segue sem gravação.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (est !== meu || meu.fase !== 'lendo') { stream.getTracks().forEach(t => t.stop()); return; }
+    const rec = new MediaRecorder(stream), partes = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (!partes.length || est !== meu) return;
+      meu.audioUrl = URL.createObjectURL(new Blob(partes, { type: rec.mimeType || 'audio/webm' }));
+      if (meu.fase === 'marcar' || meu.fase === 'revisar') desenharEtapa();
+    };
+    rec.start(); meu.gravador = rec;
+  } catch(e){
+    const n = e && e.name;
+    notificar((n === 'NotAllowedError' || n === 'SecurityError' ? 'O microfone não foi liberado para esta página.'
+      : n === 'NotFoundError' ? 'Nenhum microfone encontrado neste aparelho.'
+      : n === 'NotReadableError' ? 'O microfone está em uso por outro programa.'
+      : 'Não foi possível gravar o áudio' + (n ? ' (' + n + ')' : '') + '.') + ' A leitura segue sem gravação.');
+  }
+}
+function pararGravacao(meu){ try { if (meu && meu.gravador && meu.gravador.state !== 'inactive') meu.gravador.stop(); } catch(e){} }
+function liberarAudio(){ if (est && est.audioUrl) { URL.revokeObjectURL(est.audioUrl); est.audioUrl = null; } }
+
+function desenharCompreensao(){
+  const ps = av.conj.perguntas;
+  const resp = av.resp.filter(x => x !== null).length;
+  $('telaAplicar').innerHTML = `
+  <div class="card">
+    <div class="mut">${esc(av.aluno)}, etapa ${av.idx + 1} de ${av.lista.length}</div><h2>Compreensão</h2>
+    <p class="instr">Leia cada pergunta em voz alta. Deixe o aluno responder com as palavras dele; se ele travar, leia as alternativas. Marque se acertou. A resposta esperada aparece em verde só para você.</p>
+    ${ps.map((p, i) => `<div class="perg"><b>${i + 1}. ${esc(p.q)}</b>
+      ${p.alts.length ? `<ol type="a">${p.alts.map((a, j) => `<li class="${j === p.certa ? 'certa' : ''}">${esc(a)}</li>`).join('')}</ol>`
+        : `<div class="dica">Pergunta aberta: considere certa a resposta que faz sentido com o texto.${p.esperada ? ' Resposta esperada: ' + esc(p.esperada) : ''}</div>`}
+      <div class="duplo"><button class="btn sim ${av.resp[i] === false ? 'apagado' : ''}" onclick="responder(${i}, true)">Acertou</button><button class="btn nao ${av.resp[i] === true ? 'apagado' : ''}" onclick="responder(${i}, false)">Errou</button></div></div>`).join('')}
+    <div class="acoes"><button class="btn sec" onclick="pularCompreensao()">Pular compreensão</button><button class="btn" onclick="concluirCompreensao()" ${resp < ps.length ? 'disabled' : ''}>Concluir</button></div>
+    <p class="mut">${resp} de ${ps.length} respondidas.</p>
+  </div>`;
+}
+function responder(i, v){ av.resp[i] = v; desenharCompreensao(); }
+function concluirCompreensao(){ av.compreensao = { acertos: av.resp.filter(x => x === true).length, total: av.resp.length }; proxima(); }
+function pularCompreensao(){ av.compreensao = { acertos: 0, total: 0 }; proxima(); }
+
+function pacote(){
+  return { id: av.id, quando: new Date().toISOString(), turmaId: av.turmaId, alunoId: av.alunoId, aluno: av.aluno, aplicador: av.aplicador,
+    rodada: av.rodada, conjunto: av.conj.titulo, etapas: av.etapas, compreensao: av.compreensao || { acertos: 0, total: 0 },
+    modo: Object.values(av.etapas).some(e => e.voz) ? 'voz' : 'manual' };
+}
+async function finalizar(){
+  $('telaAplicar').innerHTML = '<div class="card">Calculando e salvando…</div>';
+  const p = av.pacote || (av.pacote = pacote());
+  try { mostrarResultado(await api('salvarAvaliacao', TOKEN, p), false); }
+  catch(e){
+    if (!TOKEN) return;
+    if (falhaDeRede(e.message)) {
+      const f = lerFila(); if (!f.some(x => x.id === p.id)) f.push(Object.assign({ dataTxt: new Date().toLocaleString('pt-BR') }, p)); gravarFila(f);
+      const r = calcularLocal(p.etapas); r.compreensao = p.compreensao;
+      mostrarResultado(r, true); return;
+    }
+    $('telaAplicar').innerHTML = `<div class="card"><h2>A avaliação não foi salva</h2><p class="mut">${esc(e.message)}</p><button class="btn grande" onclick="finalizar()">Tentar salvar de novo</button></div>`;
+  }
+}
+/** Régua dos seis perfis leitores, com o atual marcado (fica logo abaixo do quadro de perfil e nota). */
+function escadaPerfil(perfil){
+  const pos = ORDEM_PERFIS.indexOf(perfil);
+  if (pos < 0) return '';
+  const curto = ['Pré-leitor 1', 'Pré-leitor 2', 'Pré-leitor 3', 'Pré-leitor 4', 'Iniciante', 'Fluente'];
+  return `<div class="regua" role="img" aria-label="${esc(perfil)}: nível ${pos + 1} de ${ORDEM_PERFIS.length} na escala de leitura">
+    <div class="regua-barra">${ORDEM_PERFIS.map((p, i) => `<span class="${i < pos ? 'feito' : i === pos ? 'aqui' : ''}" title="${esc(p)}"></span>`).join('')}</div>
+    <div class="regua-rot">${curto.map((p, i) => `<span class="${i === pos ? 'aqui' : ''}">${p}</span>`).join('')}</div></div>`;
+}
+function mostrarResultado(r, local){
+  const bloco = (nome, x) => `<div class="res"><div class="mut">${nome}</div><div class="num">${x.porMinuto}<small> por minuto</small></div><div class="mut">${x.acertos} acertos, ${x.erros} erros em ${x.tempo}s</div></div>`;
+  const c = r.compreensao && r.compreensao.total ? `<div class="res" style="margin-top:8px"><div class="mut">Compreensão</div><div class="num">${r.compreensao.acertos}<small> de ${r.compreensao.total} perguntas</small></div></div>` : '';
+  $('telaAplicar').innerHTML = `
+  <div class="card">
+    <div class="mut">${esc(av.aluno)}${av.serie ? ', ' + esc(av.serie) : ''}${av.turma ? ' ' + esc(av.turma) : ''}${av.rodada ? ', ' + esc(av.rodada) : ''}</div>
+    <h2>Resultado</h2>
+    <div class="destaque">
+      <div><div class="mut">Perfil</div><div class="perfil">${esc(r.perfil)}</div></div>
+      <div><div class="mut">Nota</div><div class="nota">${nf(r.nota)}<small>/10</small></div></div>
+    </div>
+    ${escadaPerfil(r.perfil)}
+    <div class="tres">${bloco('Palavras', r.palavras)}${bloco('Pseudopalavras', r.pseudo)}${bloco('Texto', r.texto)}</div>
+    ${c}
+    ${resumoLeituraHtml(av.etapas, r.analise)}
+    <p class="instr"><b>Próxima meta:</b> ${esc(metaDe(r.perfil))}. As atividades para este perfil estão na aba Plano da turma.</p>
+    <p class="mut">${local ? 'Sem conexão agora. A avaliação ficou guardada neste aparelho e será enviada quando a internet voltar.' : 'Avaliação salva.'}</p>
+    <div class="acoes">${local ? '' : `<button class="btn sec" onclick="abrirRelatorioAluno('${esc(av.alunoId)}')">Relatório do aluno</button>`}<button class="btn" onclick="telaInicial()">Nova avaliação</button></div>
+  </div>`;
+  if (!ESCOLAS.includes(av.escola)) { ESCOLAS.push(av.escola); preencherListas(); }
+  av = null;
+}
+
+/** Resumo da classificação palavra por palavra, logo após a aplicação. */
+function resumoLeituraHtml(etapas, analise){
+  const nomes = { palavras: 'Palavras', pseudo: 'Pseudopalavras', texto: 'Texto' };
+  const ks = Object.keys(nomes).filter(k => etapas[k] && etapas[k].det && etapas[k].det.length);
+  if (!ks.length) return '';
+  let h = '<h3 style="margin-top:18px">Leitura palavra por palavra</h3>';
+  ks.forEach(k => {
+    const det = etapas[k].det, n = { C: 0, H: 0, A: 0, E: 0, O: 0 };
+    det.forEach(x => n[x[1]]++);
+    const prec = Math.round(100 * (det.length - n.E - n.O) / det.length);
+    const marcadas = det.filter(x => x[1] !== 'C');
+    h += `<div class="res" style="margin-top:8px"><div class="linha"><b>${nomes[k]}</b><span class="mut">${det.length} lidas, precisão ${prec}%</span></div>
+      <div class="legenda">${CICLO.filter(c => n[c]).map(c => `<span class="chip c-${c}">${COD[c]}: <b>${n[c]}</b></span>`).join('')}</div>
+      ${marcadas.length ? `<div class="grade mini">${marcadas.map(x => `<span class="item c-${x[1]}" title="${COD[x[1]]}${x[2] ? ', leu: ' + esc(x[2]) : ''}">${esc(x[0])}${x[2] && x[1] === 'E' ? ` <small>(${esc(x[2])})</small>` : ''}</span>`).join('')}</div>` : ''}
+    </div>`;
+  });
+  if (analise && analise.padroes && analise.padroes.length)
+    h += `<div class="instr"><b>Dificuldades observadas nesta leitura</b><ul style="margin:6px 0 0;padding-left:20px">${analise.padroes.map(p => `<li>${esc(p.nome)}: ${esc(p.exemplos.join(', '))}</li>`).join('')}</ul></div>`;
+  return h;
+}
+
+/* ---------- Evolução ---------- */
+const chave = r => r.alunoId || (norm(r.escola) + '|' + norm(r.aluno));
+function historicos(rows){ const h = {}; rows.forEach(r => { const k = chave(r); (h[k] = h[k] || []).push(r); }); return h; }
+function evoDe(r, hist){
+  const lista = hist[chave(r)] || [];
+  const ant = lista.find(x => x.ts < r.ts);
+  if (!ant) return { status: 'Primeira', delta: 0, alerta: false };
+  const dp = ORDEM_PERFIS.indexOf(r.perfil) - ORDEM_PERFIS.indexOf(ant.perfil), dt = r.texto.porMinuto - ant.texto.porMinuto, lim = CFG.limiarEvolucao;
+  const status = dp > 0 || (dp === 0 && dt >= lim) ? 'Avançou' : dp < 0 || (dp === 0 && dt <= -lim) ? 'Recuou' : 'Estável';
+  return { status, delta: dt, alerta: status !== 'Avançou' && r.perfil !== 'Leitor fluente' };
+}
+function evoHtml(e){
+  if (e.status === 'Primeira') return '<span class="igual">1ª avaliação</span>';
+  const d = (e.delta > 0 ? '+' : '') + e.delta;
+  return e.status === 'Avançou' ? `<span class="sobe">↑ ${d}</span>` : e.status === 'Recuou' ? `<span class="desce">↓ ${d}</span>` : `<span class="igual">= ${d}</span>`;
+}
+const compTxt = r => r.compreensao && r.compreensao.total ? r.compreensao.acertos + '/' + r.compreensao.total : '—';
+
+/* ---------- Plano da turma ---------- */
+function telaPlano(){
+  const lista = TURMAS.slice().sort((a, b) => (a.escola + rotTurma(a)).localeCompare(b.escola + rotTurma(b), 'pt-BR'));
+  const varias = new Set(lista.map(t => t.escola)).size > 1;
+  if (!lista.length) { $('planoTela').innerHTML = '<div class="card"><h2>Plano da turma</h2><p class="mut">Nenhuma turma disponível para o seu acesso.</p></div>'; return; }
+  if (!planoTurmaId || !lista.some(t => t.id === planoTurmaId)) planoTurmaId = lista[0].id;
+  $('planoTela').innerHTML = `<div class="card"><h2>Plano da turma</h2>
+    <p class="mut">Os alunos aparecem agrupados pelo perfil da avaliação mais recente, com a meta e as atividades sugeridas para cada grupo.</p>
+    <label for="planoSel">Turma</label><select id="planoSel" onchange="planoTurmaId=this.value;carregarPlano()">${lista.map(t => `<option value="${esc(t.id)}" ${t.id === planoTurmaId ? 'selected' : ''}>${varias ? esc(t.escola) + ': ' : ''}${esc(rotTurma(t))}</option>`).join('')}</select>
+  </div><div id="planoCorpo"></div>`;
+  carregarPlano();
+}
+async function carregarPlano(){
+  $('planoCorpo').innerHTML = '<div class="card">Carregando…</div>';
+  try { desenharPlano(await api('planoTurma', TOKEN, planoTurmaId)); }
+  catch(e){ if (TOKEN) $('planoCorpo').innerHTML = `<div class="card"><p class="mut">${esc(e.message)}</p></div>`; }
+}
+function desenharPlano(p){
+  if (!p.grupos.length) {
+    $('planoCorpo').innerHTML = `<div class="card"><p class="mut">Essa turma ainda não tem avaliações. Aplique a primeira leitura para gerar o plano.</p>${p.semAvaliacao.length ? `<p class="mut">${p.semAvaliacao.length} aluno(s) aguardando avaliação.</p>` : ''}</div>`;
+    return;
+  }
+  const total = p.grupos.reduce((s, g) => s + g.alunos.length, 0);
+  const reforco = p.grupos.filter(g => g.reforco).reduce((s, g) => s + g.alunos.length, 0);
+  const alertas = p.grupos.reduce((s, g) => s + g.alunos.filter(a => a.alerta).length, 0);
+  $('planoCorpo').innerHTML = `
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><span class="mut">Alunos avaliados</span><b>${total}</b></div>
+      <div class="kpi"><span class="mut">Em grupos de reforço</span><b>${reforco}</b></div>
+      <div class="kpi"><span class="mut">Sem avanço</span><b>${alertas}</b></div>
+      <div class="kpi"><span class="mut">Sem avaliação</span><b>${p.semAvaliacao.length}</b></div>
+    </div>
+    <div class="acoes"><button class="btn" id="btnPdfPlano" onclick="pdfPlano()">Baixar plano em PDF</button></div>
+  </div>
+  ${p.grupos.map(g => `<div class="card grupo" style="border-left-color:${COR_PERFIL[g.perfil]}">
+    <div class="linha"><h2>${esc(g.perfil)}</h2>${g.reforco ? '<span class="tag reforco">Grupo de reforço</span>' : ''}</div>
+    <p><b>Meta:</b> ${esc(g.meta)}</p>
+    <div class="rolagem"><table><thead><tr><th>Aluno</th><th>Texto/min</th><th>Evolução</th><th>Compreensão</th></tr></thead><tbody>
+      ${g.alunos.map(a => `<tr><td>${esc(a.nome)}${a.alerta ? ' <span class="atencao" title="Não avançou desde a avaliação anterior" aria-label="Sem avanço">!</span>' : ''}</td><td>${a.texto}</td><td>${evoHtml(a)}</td><td>${esc(a.compreensao || '—')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h3 style="margin-top:14px">Atividades sugeridas</h3>
+    ${g.atividades.length ? g.atividades.map(a => `<div class="ativ"><b>${esc(a.titulo)}</b><span class="mut">${esc(a.duracao)}${a.material ? ', ' + esc(a.material) : ''}</span><div><span class="mut">Objetivo:</span> ${esc(a.objetivo)}</div><div>${esc(a.como)}</div></div>`).join('') : '<p class="mut">Nenhuma atividade cadastrada para este perfil.</p>'}
+  </div>`).join('')}
+  ${p.semAvaliacao.length ? `<div class="card"><h3>Ainda sem avaliação</h3><p>${p.semAvaliacao.map(esc).join(', ')}</p></div>` : ''}
+  <p class="mut" style="margin:0 14px"><span class="atencao" aria-hidden="true">!</span> indica aluno que não avançou desde a avaliação anterior.</p>`;
+}
+async function pdfPlano(){
+  const b = $('btnPdfPlano'), txt = b.textContent; b.disabled = true; b.textContent = 'Gerando…';
+  try { const d = await api('gerarPdfPlano', TOKEN, planoTurmaId); baixar(d.nome, d.base64, 'application/pdf'); }
+  catch(e){ alert(e.message); }
+  finally { b.disabled = false; b.textContent = txt; }
+}
+
+/* ---------- Painel e relatórios ---------- */
+function montarFiltros(){
+  const campoEscola = escolaFixa() ? '' :
+    `<div><label for="fEscola">Escola</label><select id="fEscola"><option value="">Todas as escolas</option>${ESCOLAS.map(e => `<option>${esc(e)}</option>`).join('')}</select></div>`;
+  $('painelFiltros').innerHTML = `
+  <div class="card">
+    <h3>Filtros${escolaFixa() ? ' da escola' : ''}</h3>
+    <div class="filtros">
+      ${campoEscola}
+      <div><label for="fRodada">Rodada</label><select id="fRodada"><option value="">Todas</option>${CFG.rodadas.map(r => `<option>${esc(r)}</option>`).join('')}</select></div>
+      <div><label for="fSerie">Série</label><input id="fSerie" list="dlSeries" autocomplete="off" placeholder="Todas"></div>
+      <div><label for="fTurma">Turma</label><input id="fTurma" list="dlTurmas" autocomplete="off" placeholder="Todas"></div>
+      <div><label for="fTurno">Turno</label><select id="fTurno"><option value="">Todos</option>${TURNOS.map(t => `<option>${t}</option>`).join('')}</select></div>
+      <div><label for="fAluno">Aluno</label><input id="fAluno" autocomplete="off" placeholder="Parte do nome"></div>
+    </div>
+    <div class="acoes"><button class="btn sec" onclick="limparFiltros()">Limpar filtros</button><button class="btn" onclick="carregarPainel()">Filtrar</button></div>
+  </div>`;
+}
+function filtroAtual(){
+  return { escola: $('fEscola') ? $('fEscola').value : '', rodada: $('fRodada').value, serie: $('fSerie').value.trim(), turma: $('fTurma').value.trim(), turno: $('fTurno').value, aluno: $('fAluno').value.trim() };
+}
+function limparFiltros(){ ['fEscola','fRodada','fSerie','fTurma','fTurno','fAluno'].forEach(id => { if ($(id)) $(id).value = ''; }); carregarPainel(); }
+async function carregarPainel(){
+  $('painelCorpo').innerHTML = '<div class="card">Carregando…</div>';
+  const f = filtroAtual(); delete f.rodada; // a evolução precisa do histórico completo; a rodada é filtrada aqui
+  try { ROWS = await api('consultar', TOKEN, f); preencherListas(); desenharPainel(); }
+  catch(e){ if (TOKEN) $('painelCorpo').innerHTML = `<div class="card"><p class="mut">${esc(e.message)}</p></div>`; }
+}
+function ultimas(rows){
+  const vistos = new Set();
+  return rows.filter(r => { const k = chave(r); if (vistos.has(k)) return false; vistos.add(k); return true; });
+}
+function barras(itens){
+  const max = Math.max(...itens.map(i => i.v), 1);
+  return '<div class="barras">' + itens.map(i => `<div>${esc(i.rot)}</div><div class="trilho"><div class="barra" style="width:${(100 * i.v / max).toFixed(1)}%;${i.cor ? 'background:' + i.cor : ''}"></div></div><div class="mut">${i.txt}</div>`).join('') + '</div>';
+}
+function desenharPainel(){
+  const rod = $('fRodada').value;
+  const filtradas = rod ? ROWS.filter(r => r.rodada === rod) : ROWS;
+  const ult = ultimas(filtradas);
+  if (!ult.length) { $('painelCorpo').innerHTML = '<div class="card"><p class="mut">Nenhuma avaliação encontrada com esses filtros.</p></div>'; return; }
+  const hist = historicos(ROWS);
+  ult.forEach(r => r.evo = evoDe(r, hist));
+  const media = ult.reduce((s, r) => s + r.nota, 0) / ult.length;
+  const flu = ult.filter(r => r.perfil === 'Leitor fluente').length;
+  const atencao = ult.filter(r => r.evo.alerta);
+  const varias = new Set(ult.map(r => norm(r.escola))).size > 1;
+  const agrupar = varias ? (r => r.escola) : (r => [r.serie, r.turma, r.turno].filter(Boolean).join(' ') || 'Sem turma');
+  const grupos = {};
+  ult.forEach(r => { const k = agrupar(r); (grupos[k] = grupos[k] || []).push(r); });
+  const comp = Object.entries(grupos).map(([k, l]) => ({ rot: k, v: l.reduce((s, r) => s + r.nota, 0) / l.length, n: l.length }))
+    .sort((a, b) => b.v - a.v).map(g => ({ rot: g.rot, v: g.v, txt: nf(g.v) + ' (' + g.n + ')' }));
+  const dist = ORDEM_PERFIS.map(p => { const n = ult.filter(r => r.perfil === p).length;
+    return { rot: p, v: n, cor: COR_PERFIL[p], txt: n + ' (' + nf(100 * n / ult.length, 0) + '%)' }; });
+  // evolução por rodada: avaliação mais recente de cada aluno dentro de cada rodada
+  const rodadas = CFG.rodadas.concat([...new Set(ROWS.map(r => r.rodada).filter(r => r && !CFG.rodadas.includes(r)))]);
+  const porRodada = rodadas.map(rd => { const u = ultimas(ROWS.filter(r => r.rodada === rd)); return { rd, n: u.length, f: u.filter(r => r.perfil === 'Leitor fluente').length }; })
+    .filter(x => x.n).map(x => ({ rot: x.rd, v: 100 * x.f / x.n, cor: 'var(--pri)', txt: nf(100 * x.f / x.n, 0) + '% (' + x.n + ')' }));
+  ULT_ORD = ult.slice().sort((a, b) => [a.escola, a.serie, a.turma, a.aluno].join('|').localeCompare([b.escola, b.serie, b.turma, b.aluno].join('|'), 'pt-BR'));
+  const colEscola = varias || !escolaFixa();
+  $('painelCorpo').innerHTML = `
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><span class="mut">Alunos avaliados</span><b>${ult.length}</b></div>
+      <div class="kpi"><span class="mut">Leitores fluentes</span><b>${nf(100 * flu / ult.length, 0)}%</b></div>
+      <div class="kpi"><span class="mut">Nota média</span><b>${nf(media)}</b></div>
+      <div class="kpi"><span class="mut">Sem avanço</span><b>${atencao.length}</b></div>
+    </div>
+    <p class="mut">Os números consideram a avaliação mais recente de cada aluno${rod ? ' na rodada ' + esc(rod) : ''}. A evolução compara com a avaliação anterior do mesmo aluno.</p>
+  </div>
+  ${atencao.length ? `<div class="card"><h3>Alunos que precisam de atenção</h3><p class="mut">Não avançaram desde a avaliação anterior e ainda não são leitores fluentes.</p>
+    <div class="rolagem"><table><thead><tr><th>Aluno</th><th>Turma</th>${colEscola ? '<th>Escola</th>' : ''}<th>Perfil</th><th>Evolução</th><th></th></tr></thead><tbody>
+    ${atencao.map(r => `<tr><td>${esc(r.aluno)}</td><td>${esc(r.serie)} ${esc(r.turma)}</td>${colEscola ? `<td>${esc(r.escola)}</td>` : ''}<td>${esc(r.perfil)}</td><td>${evoHtml(r.evo)}</td><td><button class="btn sec mini" onclick="abrirHistorico(KEYS[${kIdx(chave(r))}])">Histórico</button></td></tr>`).join('')}
+    </tbody></table></div></div>` : ''}
+  ${porRodada.length > 1 ? `<div class="card"><h3>Leitores fluentes por rodada</h3>${barras(porRodada)}<p class="mut">Entre parênteses, o número de alunos avaliados na rodada.</p></div>` : ''}
+  <div class="card"><h3>Alunos por perfil</h3>${barras(dist)}</div>
+  <div class="card"><h3>Nota média por ${varias ? 'escola' : 'turma'}</h3>${barras(comp)}<p class="mut">Entre parênteses, o número de alunos.</p></div>
+  <div class="card">
+    <h3>Alunos</h3>
+    <div class="acoes" style="margin-bottom:10px">
+      <button class="btn" id="btnPdf" onclick="pdfGrupo()">Baixar relatório em PDF</button>
+      <button class="btn sec" onclick="baixarCsv()">Baixar planilha (CSV)</button>
+    </div>
+    <div class="rolagem"><table><thead><tr><th>Aluno</th><th>Série</th><th>Turma</th>${colEscola ? '<th>Escola</th>' : ''}<th>Texto/min</th><th>Evolução</th><th>Compreensão</th><th>Perfil</th><th>Nota</th><th>Rodada</th><th></th></tr></thead><tbody>
+    ${ULT_ORD.map((r, i) => `<tr><td>${esc(r.aluno)}</td><td>${esc(r.serie)}</td><td>${esc(r.turma)}${r.turno ? ' (' + esc(r.turno) + ')' : ''}</td>${colEscola ? `<td>${esc(r.escola)}</td>` : ''}<td>${esc(r.texto.porMinuto)}</td><td>${evoHtml(r.evo)}</td><td>${compTxt(r)}</td><td>${esc(r.perfil)}</td><td>${nf(r.nota)}</td><td>${esc(r.rodada || '—')}</td><td><button class="btn sec mini" onclick="abrirHistorico(KEYS[${kIdx(chave(r))}])">Histórico</button> <button class="btn sec mini" onclick="pdfAluno(${i}, this)">PDF</button></td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
+}
+function abrirHistorico(k){
+  const lista = ROWS.filter(r => chave(r) === k);
+  if (!lista.length) return;
+  const r0 = lista[0], hist = historicos(ROWS), pode = U.perfil === 'ADMIN' || U.perfil === 'ESCOLA';
+  $('painelCorpo').innerHTML = `<div class="card">
+    <div class="acoes" style="gap:8px"><button class="btn sec mini" style="flex:none" onclick="desenharPainel()">Voltar ao painel</button>${r0.alunoId && ALUNOS.some(a => a.id === r0.alunoId) ? `<button class="btn mini" style="flex:none" onclick="abrirRelatorioAluno('${esc(r0.alunoId)}')">Relatório do aluno</button>` : ''}</div>
+    <h2 style="margin-top:12px">${esc(r0.aluno)}</h2><div class="mut">${esc(r0.escola)}, ${esc(r0.serie)} ${esc(r0.turma)}${r0.turno ? ', ' + esc(r0.turno) : ''}</div>
+    <p class="instr"><b>Perfil atual:</b> ${esc(r0.perfil)}. <b>Próxima meta:</b> ${esc(metaDe(r0.perfil))}.</p>
+    <div class="rolagem"><table><thead><tr><th>Data</th><th>Rodada</th><th>Texto/min</th><th>Evolução</th><th>Compreensão</th><th>Perfil</th><th>Nota</th><th>Aplicador</th>${pode ? '<th></th>' : ''}</tr></thead><tbody>
+    ${lista.map(r => `<tr><td>${esc(r.data)}</td><td>${esc(r.rodada || '—')}</td><td>${esc(r.texto.porMinuto)}</td><td>${evoHtml(evoDe(r, hist))}</td><td>${compTxt(r)}</td><td>${esc(r.perfil)}</td><td>${nf(r.nota)}</td><td>${esc(r.aplicador)}</td>${pode ? `<td>${r.id ? `<button class="btn sec mini" onclick="excluirAv('${esc(r.id)}', KEYS[${kIdx(k)}])">Excluir</button>` : ''}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div>
+    ${pode ? '<p class="mut">Avaliação aplicada errada? Exclua e aplique de novo. A exclusão fica registrada na planilha com o motivo.</p>' : ''}
+  </div>`;
+}
+async function excluirAv(id, k){
+  const motivo = prompt('Por que esta avaliação deve ser excluída? (ex.: aluno errado, leitura interrompida)');
+  if (motivo === null) return;
+  try { await api('excluirAvaliacao', TOKEN, id, motivo); ROWS = ROWS.filter(r => r.id !== id); BASE_SUJA = true;
+    ROWS.some(r => chave(r) === k) ? abrirHistorico(k) : desenharPainel(); }
+  catch(e){ alert(e.message); }
+}
+async function gerarPdf(f, botao){
+  const txt = botao.textContent; botao.disabled = true; botao.textContent = 'Gerando…';
+  try { const d = await api('gerarPdf', TOKEN, f); baixar(d.nome, d.base64, 'application/pdf'); }
+  catch(e){ alert(e.message); }
+  finally { botao.disabled = false; botao.textContent = txt; }
+}
+function pdfGrupo(){ gerarPdf(filtroAtual(), $('btnPdf')); }
+function pdfAluno(i, botao){ const r = ULT_ORD[i]; gerarPdf({ aluno: r.aluno, escola: r.escola, alunoId: chave(r), individual: true }, botao); }
+function baixarCsv(){
+  const cab = ['Data','Rodada','Aluno','Série','Turma','Turno','Escola','Aplicador','Textos','Palavras lidas','Palavras erros','Palavras/min','Pseudo lidas','Pseudo erros','Pseudo/min','Texto lidas','Texto erros','Texto/min','Compreensão acertos','Compreensão total','Perfil','Nota'];
+  const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rod = $('fRodada').value;
+  const linhas = (rod ? ROWS.filter(r => r.rodada === rod) : ROWS).map(r => [r.data, r.rodada, r.aluno, r.serie, r.turma, r.turno, r.escola, r.aplicador, r.conjunto,
+    r.palavras.lidos, r.palavras.erros, r.palavras.porMinuto, r.pseudo.lidos, r.pseudo.erros, r.pseudo.porMinuto,
+    r.texto.lidos, r.texto.erros, r.texto.porMinuto, r.compreensao.total ? r.compreensao.acertos : '', r.compreensao.total || '', r.perfil, nf(r.nota)]);
+  const csv = '\ufeff' + [cab].concat(linhas).map(l => l.map(cel).join(';')).join('\r\n');
+  const f = filtroAtual();
+  const nome = ('Avaliacoes_' + [f.escola || escolaFixa() || 'Rede', f.rodada, f.serie, f.turma, f.turno].filter(Boolean).join('_')).replace(/[^\wÀ-ÿ-]+/g, '_') + '.csv';
+  baixar(nome, btoa(unescape(encodeURIComponent(csv))), 'text/csv;charset=utf-8');
+}
+/* ---------- Relatório do aluno (últimas avaliações) ---------- */
+function telaRelatorio(){
+  if (!TURMAS.length) { $('relatorioTela').innerHTML = '<div class="card"><h2>Relatório do aluno</h2><p class="mut">Nenhuma turma disponível para o seu acesso.</p></div>'; return; }
+  const escolas = [...new Set(TURMAS.map(t => t.escola))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (!escolas.includes(REL.escola)) REL.escola = escolas[0];
+  $('relatorioTela').innerHTML = `<div class="card"><h3>Escolha o aluno</h3>
+    <p class="mut">Reúne as últimas avaliações do aluno: evolução, diagnóstico palavra por palavra, dificuldades identificadas e atividades sugeridas. Pode ser visto na tela ou baixado em PDF.</p>
+    ${escolas.length > 1 ? `<label for="rEscola">Escola</label><select id="rEscola" onchange="REL.escola=this.value;REL.turmaId='';REL.alunoId='';relTurmas()">${escolas.map(e => `<option ${e === REL.escola ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>` : ''}
+    <div class="duas">
+      <div><label for="rTurma">Turma</label><select id="rTurma" onchange="REL.turmaId=this.value;REL.alunoId='';relAlunos()"></select></div>
+      <div><label for="rAluno">Aluno</label><select id="rAluno" onchange="REL.alunoId=this.value"></select></div>
+    </div>
+    <label for="rLimite">Avaliações no relatório</label>
+    <select id="rLimite" onchange="REL.limite=Number(this.value)">${[[3, 'Últimas 3'], [5, 'Últimas 5'], [10, 'Últimas 10'], [0, 'Todas']].map(([v, t]) => `<option value="${v}" ${v === REL.limite ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <div class="acoes"><button class="btn sec" id="btnRelVer" onclick="verRelatorio()">Ver na tela</button><button class="btn" id="btnRelPdf" onclick="pdfRelatorio(this)">Baixar PDF</button></div>
+  </div><div id="relatorioCorpo"></div>`;
+  relTurmas();
+  if (REL_DADOS && REL_DADOS.alunoId === REL.alunoId && REL_DADOS.limite === REL.limite) desenharRelatorio(REL_DADOS);
+}
+function relTurmas(){
+  const l = TURMAS.filter(t => t.escola === REL.escola).sort(ordTurma);
+  if (!l.some(t => t.id === REL.turmaId)) REL.turmaId = '';
+  $('rTurma').innerHTML = '<option value="">Escolha a turma</option>' + l.map(t => `<option value="${esc(t.id)}" ${t.id === REL.turmaId ? 'selected' : ''}>${esc(rotTurma(t))}</option>`).join('');
+  relAlunos();
+}
+function relAlunos(){
+  const l = ALUNOS.filter(a => a.turmaId === REL.turmaId).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (!l.some(a => a.id === REL.alunoId)) REL.alunoId = '';
+  $('rAluno').innerHTML = !REL.turmaId ? '<option value="">Escolha a turma primeiro</option>'
+    : '<option value="">Escolha o aluno</option>' + l.map(a => `<option value="${esc(a.id)}" ${a.id === REL.alunoId ? 'selected' : ''}>${esc(a.nome)}</option>`).join('');
+}
+function abrirRelatorioAluno(id){
+  const a = ALUNOS.find(x => x.id === id);
+  if (!a) return alert('Esse aluno não está na sua lista de turmas ativas.');
+  const t = TURMAS.find(x => x.id === a.turmaId);
+  REL = { escola: t ? t.escola : '', turmaId: a.turmaId, alunoId: id, limite: REL.limite };
+  REL_DADOS = null;
+  abrirAba('relatorio');
+  verRelatorio();
+}
+async function verRelatorio(){
+  if (!REL.alunoId) return alert('Escolha o aluno.');
+  $('relatorioCorpo').innerHTML = '<div class="card">Carregando…</div>';
+  try { REL_DADOS = await api('relatorioAluno', TOKEN, { alunoId: REL.alunoId, limite: REL.limite }); desenharRelatorio(REL_DADOS); }
+  catch(e){ if (TOKEN) $('relatorioCorpo').innerHTML = `<div class="card"><p class="mut">${esc(e.message)}</p></div>`; }
+}
+async function pdfRelatorio(botao){
+  if (!REL.alunoId) return alert('Escolha o aluno.');
+  const txt = botao.textContent; botao.disabled = true; botao.textContent = 'Gerando…';
+  try { const d = await api('gerarPdfRelatorioAluno', TOKEN, { alunoId: REL.alunoId, limite: REL.limite }); baixar(d.nome, d.base64, 'application/pdf'); }
+  catch(e){ alert(e.message); }
+  finally { botao.disabled = false; botao.textContent = txt; }
+}
+function desenharRelatorio(d){
+  const r = d.avaliacoes[0], an = d.analise || {}, qtd = d.avaliacoes.length;
+  const nomes = { palavras: 'Palavras', pseudo: 'Pseudopalavras', texto: 'Texto' };
+  const pct = v => v == null ? '—' : v + '%';
+  const sinal = v => (v > 0 ? '+' : '') + v;
+  const bloco = (nome, x, p) => `<div class="res"><div class="mut">${nome}</div><div class="num">${x.porMinuto}<small> por minuto</small></div><div class="mut">${x.acertos} acertos de ${x.lidos}, precisão ${pct(p)}</div></div>`;
+  const rs = d.resumo;
+  let h = `<div class="card">
+    <div class="linha"><div><h2>${esc(d.aluno)}</h2><div class="mut">${esc(d.escola)}, ${esc(d.serie)} ${esc(d.turma)}${d.turno ? ', ' + esc(d.turno) : ''}</div></div>
+      <button class="btn mini" onclick="pdfRelatorio(this)">Baixar PDF</button></div>
+    <p class="mut">${qtd === d.total ? (qtd === 1 ? '1 avaliação' : `Todas as ${qtd} avaliações`) : `Últimas ${qtd} de ${d.total} avaliações`}. Mais recente em ${esc(r.data)}${r.rodada ? ' (' + esc(r.rodada) + ')' : ''}, registro ${r.modo === 'Voz' ? 'por voz' : 'manual'}.</p>
+    <div class="destaque"><div><div class="mut">Perfil atual</div><div class="perfil">${esc(r.perfil)}</div></div><div><div class="mut">Nota</div><div class="nota">${nf(r.nota)}<small>/10</small></div></div></div>
+    ${escadaPerfil(r.perfil)}
+    <div class="tres">${bloco('Palavras', r.palavras, r.precisaoPalavras)}${bloco('Pseudopalavras', r.pseudo, r.precisaoPseudo)}${bloco('Texto', r.texto, r.precisaoTexto)}</div>
+    ${r.compreensao && r.compreensao.total ? `<div class="res" style="margin-top:8px"><div class="mut">Compreensão</div><div class="num">${r.compreensao.acertos}<small> de ${r.compreensao.total} perguntas</small></div></div>` : ''}
+    ${rs ? `<p class="instr"><b>Desde ${esc(rs.desde)}:</b> texto ${sinal(rs.deltaTexto)} palavras/min, nota ${rs.deltaNota > 0 ? '+' : ''}${nf(rs.deltaNota)}, ${rs.degraus > 0 ? 'subiu ' + rs.degraus + ' nível(is)' : rs.degraus < 0 ? 'desceu ' + (-rs.degraus) + ' nível(is)' : 'permaneceu no mesmo perfil'} na escala de leitura.</p>` : ''}
+  </div>`;
+  if (qtd > 1) h += `<div class="card"><h3>Palavras por minuto no texto</h3>${barras(d.avaliacoes.slice().reverse().map(x => ({ rot: x.data.slice(0, 10) + (x.rodada ? ', ' + x.rodada : ''), v: x.texto.porMinuto, cor: COR_PERFIL[x.perfil], txt: String(x.texto.porMinuto) })))}
+    <p class="mut">Da mais antiga para a mais recente. A cor indica o perfil em cada avaliação. Leitor fluente a partir de ${CFG.criterios.corteTextoFluente} palavras/min.</p></div>`;
+  h += `<div class="card"><h3>Avaliações</h3><div class="rolagem"><table><thead><tr><th>Data</th><th>Rodada</th><th>Palavras/min</th><th>Pseudo/min</th><th>Texto/min</th><th>Precisão texto</th><th>Compreensão</th><th>Perfil</th><th>Nota</th><th>Evolução</th><th>Registro</th></tr></thead><tbody>
+    ${d.avaliacoes.map(x => `<tr><td>${esc(x.data)}</td><td>${esc(x.rodada || '—')}</td><td>${x.palavras.porMinuto}</td><td>${x.pseudo.porMinuto}</td><td>${x.texto.porMinuto}</td><td>${pct(x.precisaoTexto)}</td><td>${compTxt(x)}</td><td>${esc(x.perfil)}</td><td>${nf(x.nota)}</td><td>${evoHtml(x.evo)}</td><td>${x.modo === 'Voz' ? 'Voz' : 'Manual'}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+  h += '<div class="card"><h3>Diagnóstico palavra por palavra</h3>';
+  if (!an.temDetalhe) h += '<p class="mut">As avaliações selecionadas não têm o registro de cada palavra. O diagnóstico aparece nas avaliações aplicadas a partir desta versão do sistema (por voz ou manual).</p>';
+  else {
+    const u = d.avaliacoes.find(x => x.det);
+    h += `<p class="mut">Leitura de ${esc(u.data)}. Correta, hesitação e autocorreção contam como acerto; erro e omissão contam como erro.</p>
+      <div class="rolagem"><table><thead><tr><th>Etapa</th><th>Lidas</th><th>Corretas</th><th>Hesitação</th><th>Autocorreção</th><th>Erros</th><th>Omitidas</th><th>Precisão</th></tr></thead><tbody>
+      ${Object.keys(nomes).filter(k => an.porEtapa[k]).map(k => { const n = an.porEtapa[k]; return `<tr><td>${nomes[k]}</td><td>${n.lidos}</td><td>${n.C}</td><td>${n.H}</td><td>${n.A}</td><td>${n.E}</td><td>${n.O}</td><td>${n.precisao}%</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+    Object.keys(nomes).filter(k => u.det[k] && u.det[k].length).forEach(k => {
+      h += `<h3 style="margin-top:16px">${nomes[k]}</h3><div class="grade mini ${k === 'texto' ? 'texto' : ''}">${u.det[k].map(([w, c, disse]) =>
+        `<span class="item c-${c}" title="${COD[c] || ''}${disse ? ', leu: ' + esc(disse) : ''}">${esc(w)}${disse && c === 'E' ? ` <small>(${esc(disse)})</small>` : ''}</span>`).join('')}</div>`;
+    });
+    h += `<div class="legenda">${CICLO.map(k => `<span class="chip c-${k}">${COD[k]}</span>`).join('')}</div>`;
+    if (an.padroes.length) h += `<h3 style="margin-top:18px">Dificuldades identificadas</h3><p class="mut">Com base em ${an.avaliacoesComDetalhe} avaliação(ões) com registro por palavra.</p>` +
+      an.padroes.map(p => `<div class="ativ"><div class="linha"><b>${esc(p.nome)}</b>${p.alta ? '<span class="tag reforco">Prioridade</span>' : ''}</div>
+        <div class="mut">${p.semTaxa ? p.erros + ' troca(s)' : `${p.erros} erro(s) em ${p.total} palavras com esse padrão (${p.taxa}%)`}. Exemplos: ${esc(p.exemplos.join(', '))}</div><div>${esc(p.dica)}</div></div>`).join('');
+    if (an.recorrentes.length) h += `<h3 style="margin-top:18px">Palavras que errou mais de uma vez</h3><p>${an.recorrentes.map(x => esc(x.palavra) + ' (' + x.vezes + 'x)').join(', ')}</p>`;
+  }
+  h += '</div>';
+  h += `<div class="card"><h3>Próximos passos</h3><p><b>Meta:</b> ${esc(d.meta)}.</p>
+    ${d.atividades.length ? d.atividades.map(a => `<div class="ativ"><b>${esc(a.titulo)}</b><span class="mut">${esc(a.duracao)}${a.material ? ', ' + esc(a.material) : ''}</span><div><span class="mut">Objetivo:</span> ${esc(a.objetivo)}</div><div>${esc(a.como)}</div></div>`).join('') : '<p class="mut">Nenhuma atividade cadastrada para este perfil.</p>'}</div>`;
+  $('relatorioCorpo').innerHTML = h;
+}
+
+/* ---------- Turmas e alunos ---------- */
+async function carregarTurmas(){
+  $('turmasTela').innerHTML = '<div class="card">Carregando…</div>';
+  try { TURMAS_LISTA = await api('listarTurmas', TOKEN, U.perfil === 'ESCOLA' ? U.escola : escolaGestao); desenharTurmas(); }
+  catch(e){ if (TOKEN) $('turmasTela').innerHTML = `<div class="card"><p class="mut">${esc(e.message)}</p></div>`; }
+}
+function desenharTurmas(){
+  const daEscola = U.perfil === 'ESCOLA';
+  const t = turmaEditando || { id: '', escola: daEscola ? U.escola : escolaGestao, serie: '', turma: '', turno: TURNOS[0], ativo: true };
+  const seletor = daEscola ? '' : `<div class="card"><label for="gEscola" style="margin-top:0">Ver turmas da escola</label><select id="gEscola" onchange="trocarEscolaGestao(this.value)"><option value="">Todas as escolas</option>${ESCOLAS.map(e => `<option ${e === escolaGestao ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></div>`;
+  const form = `<div class="card"><h2>${turmaEditando ? 'Editar turma' : 'Nova turma'}</h2>
+    ${daEscola ? `<p class="mut">${esc(U.escola)}</p>` : `<label for="tEscola">Escola</label><input id="tEscola" list="dlEscolas" value="${esc(t.escola)}" autocomplete="off" placeholder="Nome da escola">`}
+    <div class="filtros">
+      <div><label for="tSerie">Série</label><input id="tSerie" list="dlSeries" value="${esc(t.serie)}" autocomplete="off" placeholder="Ex.: 2º ano"></div>
+      <div><label for="tTurma">Turma</label><input id="tTurma" value="${esc(t.turma)}" autocomplete="off" placeholder="Ex.: A"></div>
+      <div><label for="tTurno">Turno</label><select id="tTurno">${TURNOS.map(x => `<option ${x === t.turno ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    </div>
+    ${turmaEditando ? `<label class="check"><input id="tAtivo" type="checkbox" ${t.ativo ? 'checked' : ''}> Turma ativa</label>` : ''}
+    <div class="acoes">${turmaEditando ? '<button class="btn sec" onclick="cancelarTurma()">Cancelar</button>' : ''}<button class="btn" id="btnTurma" onclick="salvarTurmaForm()">Salvar turma</button></div>
+    <p id="msgTurma" class="msg"></p></div>`;
+  const lista = `<div class="card"><h2>Turmas</h2>${!TURMAS_LISTA.length ? '<p class="mut">Nenhuma turma ainda. Crie a primeira no formulário acima.</p>' :
+    `<div class="rolagem"><table><thead><tr>${daEscola ? '' : '<th>Escola</th>'}<th>Série</th><th>Turma</th><th>Turno</th><th>Alunos</th><th></th></tr></thead><tbody>${
+      TURMAS_LISTA.map((x, i) => `<tr${x.ativo ? '' : ' class="inativo"'}>${daEscola ? '' : `<td>${esc(x.escola)}</td>`}<td>${esc(x.serie)}</td><td>${esc(x.turma)}${x.ativo ? '' : ' (inativa)'}</td><td>${esc(x.turno)}</td><td>${x.alunos}</td><td><button class="btn mini" onclick="abrirTurma(${i})">Alunos</button> <button class="btn sec mini" onclick="editarTurma(${i})">Editar</button></td></tr>`).join('')
+    }</tbody></table></div>`}</div>`;
+  $('turmasTela').innerHTML = seletor + form + lista;
+}
+function trocarEscolaGestao(v){ escolaGestao = v; turmaEditando = null; carregarTurmas(); }
+function editarTurma(i){ turmaEditando = TURMAS_LISTA[i]; desenharTurmas(); $('turmasTela').scrollIntoView({ behavior: 'smooth' }); }
+function cancelarTurma(){ turmaEditando = null; desenharTurmas(); }
+async function salvarTurmaForm(){
+  const obj = { id: turmaEditando ? turmaEditando.id : '', escola: U.perfil === 'ESCOLA' ? U.escola : $('tEscola').value.trim(),
+    serie: $('tSerie').value.trim(), turma: $('tTurma').value.trim(), turno: $('tTurno').value,
+    ativo: turmaEditando ? $('tAtivo').checked : true };
+  $('btnTurma').disabled = true; $('msgTurma').textContent = 'Salvando…';
+  try {
+    await api('salvarTurma', TOKEN, obj);
+    BASE_SUJA = true; turmaEditando = null;
+    if (obj.escola && !ESCOLAS.includes(obj.escola)) { ESCOLAS.push(obj.escola); ESCOLAS.sort((a, b) => a.localeCompare(b, 'pt-BR')); preencherListas(); montarFiltros(); }
+    if (U.perfil !== 'ESCOLA' && escolaGestao) escolaGestao = obj.escola;
+    await carregarTurmas();
+    $('msgTurma').textContent = 'Turma salva.';
+  } catch(e){ $('msgTurma').textContent = e.message; $('btnTurma').disabled = false; }
+}
+async function abrirTurma(i){
+  turmaAberta = TURMAS_LISTA[i]; alunoEditando = null;
+  $('turmasTela').innerHTML = '<div class="card">Carregando…</div>';
+  try { ALUNOS_TURMA = await api('listarAlunosTurma', TOKEN, turmaAberta.id); desenharAlunosTurma(); }
+  catch(e){ if (TOKEN) $('turmasTela').innerHTML = `<div class="card"><p class="mut">${esc(e.message)}</p></div>`; }
+}
+function desenharAlunosTurma(){
+  const t = turmaAberta;
+  const destinos = TURMAS_LISTA.filter(x => x.escola === t.escola && (x.ativo || x.id === t.id)).sort(ordTurma);
+  const ativos = ALUNOS_TURMA.filter(a => a.ativo).length;
+  const linhas = ALUNOS_TURMA.map((a, i) => alunoEditando === a.id
+    ? `<tr><td colspan="2">
+        <label for="eNome" style="margin-top:0">Nome</label><input id="eNome" value="${esc(a.nome)}">
+        <label for="eTurma">Turma</label><select id="eTurma">${destinos.map(x => `<option value="${esc(x.id)}" ${x.id === a.turmaId ? 'selected' : ''}>${esc(rotTurma(x))}</option>`).join('')}</select>
+        <label class="check"><input id="eAtivo" type="checkbox" ${a.ativo ? 'checked' : ''}> Aluno ativo</label>
+        <div class="acoes"><button class="btn sec" onclick="cancelarAluno()">Cancelar</button><button class="btn" onclick="salvarAlunoForm(${i})">Salvar</button></div>
+      </td></tr>`
+    : `<tr${a.ativo ? '' : ' class="inativo"'}><td>${esc(a.nome)}${a.ativo ? '' : ' (inativo)'}</td><td style="text-align:right"><button class="btn sec mini" onclick="editarAlunoTurma('${esc(a.id)}')">Editar</button></td></tr>`).join('');
+  $('turmasTela').innerHTML = `
+  <div class="card">
+    <button class="btn sec mini" onclick="voltarTurmas()">Voltar para turmas</button>
+    <h2 style="margin-top:12px">${esc(rotTurma(t))}</h2><div class="mut">${esc(t.escola)}</div>
+    <label for="novosAlunos">Adicionar alunos, um nome por linha</label>
+    <textarea id="novosAlunos" rows="5" placeholder="Ana Beatriz Souza&#10;Carlos Eduardo Lima"></textarea>
+    <button class="btn grande" id="btnAddAlunos" onclick="adicionarAlunosForm()">Adicionar à turma</button>
+    <p id="msgAlunos" class="msg"></p>
+  </div>
+  <div class="card"><h3>Alunos da turma (${ativos})</h3>${ALUNOS_TURMA.length ? `<div class="rolagem"><table><tbody>${linhas}</tbody></table></div>` : '<p class="mut">Nenhum aluno ainda. Adicione os nomes acima.</p>'}</div>`;
+}
+function voltarTurmas(){ turmaAberta = null; carregarTurmas(); }
+function editarAlunoTurma(id){ alunoEditando = id; desenharAlunosTurma(); }
+function cancelarAluno(){ alunoEditando = null; desenharAlunosTurma(); }
+async function adicionarAlunosForm(){
+  const nomes = $('novosAlunos').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!nomes.length) { $('msgAlunos').textContent = 'Digite pelo menos um nome.'; return; }
+  $('btnAddAlunos').disabled = true; $('msgAlunos').textContent = 'Adicionando…';
+  try {
+    const antes = ALUNOS_TURMA.length;
+    ALUNOS_TURMA = await api('adicionarAlunos', TOKEN, turmaAberta.id, nomes);
+    BASE_SUJA = true; desenharAlunosTurma();
+    $('msgAlunos').textContent = (ALUNOS_TURMA.length - antes) + ' aluno(s) adicionado(s).';
+  } catch(e){ $('msgAlunos').textContent = e.message; $('btnAddAlunos').disabled = false; }
+}
+async function salvarAlunoForm(i){
+  const a = ALUNOS_TURMA[i];
+  const obj = { id: a.id, nome: $('eNome').value.trim(), turmaId: $('eTurma').value, ativo: $('eAtivo').checked };
+  try { ALUNOS_TURMA = await api('editarAluno', TOKEN, obj); BASE_SUJA = true; alunoEditando = null; desenharAlunosTurma(); }
+  catch(e){ alert(e.message); }
+}
+
+/* ---------- Conteúdo (admin): critérios, conjuntos de leitura e atividades ---------- */
+const SUBS = { criterios: 'Critérios e texto padrão', conjuntos: 'Textos por série e rodada', atividades: 'Atividades por perfil' };
+function abrirSub(id){
+  subAtual = id;
+  $('subConteudo').innerHTML = Object.entries(SUBS).map(([k, v]) => `<button class="${k === id ? 'ativa' : ''}" onclick="abrirSub('${k}')">${v}</button>`).join('');
+  if (id === 'criterios') carregarConteudo();
+  if (id === 'conjuntos') carregarConjuntos();
+  if (id === 'atividades') carregarAtividades();
+}
+const FORMATO_PERGUNTAS = 'Uma pergunta por linha. Múltipla escolha: Pergunta | alternativa 1 | alternativa 2 | alternativa 3 | número da correta. Pergunta aberta: só o texto da pergunta.';
+const CAMPOS = [
+  ['nomeSistema','Título do sistema','text'],
+  ['nomeRede','Nome no cabeçalho dos relatórios','text'],
+  ['nomePerfilAdmin','Nome do perfil administrador','text'],
+  ['nomePerfilDiretoria','Nome do perfil que vê todas as escolas','text'],
+  ['nomePerfilEscola','Nome do perfil da escola','text'],
+  ['nomePerfilEquipe','Nome do perfil da equipe que aplica nas escolas','text'],
+  ['nomePerfilProfessor','Nome do perfil do professor','text'],
+  ['rodadas','Rodadas de avaliação (uma por linha)','area'],
+  ['rodadaAtual','Rodada sugerida ao aplicar','text'],
+  ['limiarEvolucao','Diferença mínima no texto (palavras por minuto) para contar como avanço','number'],
+  ['tempoSegundos','Tempo de cada etapa (segundos)','number'],
+  ['palavras','Palavras padrão (separe por vírgula)','area'],
+  ['pseudopalavras','Pseudopalavras padrão (separe por vírgula)','area'],
+  ['textoTitulo','Título do texto padrão','text'],
+  ['texto','Texto padrão','area'],
+  ['perguntas','Perguntas de compreensão do texto padrão','area'],
+  ['metaPalavras','Palavras por minuto para nota máxima','number'],
+  ['metaPseudo','Pseudopalavras por minuto para nota máxima','number'],
+  ['metaTexto','Palavras do texto por minuto para nota máxima','number'],
+  ['pesoPalavras','Peso das palavras na nota','number'],
+  ['pesoPseudo','Peso das pseudopalavras na nota','number'],
+  ['pesoTexto','Peso do texto na nota','number'],
+  ['cortePalavras','Pré-leitor 2 abaixo de (palavras por minuto)','number'],
+  ['cortePseudo','Pré-leitor 3 abaixo de (pseudopalavras por minuto)','number'],
+  ['corteTextoIniciante','Pré-leitor 4 abaixo de (texto, por minuto)','number'],
+  ['corteTextoFluente','Leitor fluente a partir de (texto, por minuto)','number'],
+  ['pausaHesitacao','Leitura por voz: pausa (segundos) antes de uma palavra para marcar hesitação','number']
+];
+async function carregarConteudo(){
+  $('conteudoTela').innerHTML = '<div class="card">Carregando…</div>';
+  try {
+    const cfg = await api('carregarConfigAdmin', TOKEN);
+    $('conteudoTela').innerHTML = '<div class="card"><h2>Critérios e texto padrão</h2><p class="mut">As mudanças valem para as próximas avaliações. As já aplicadas não mudam. O texto padrão é usado quando não há texto cadastrado para a série e a rodada.</p>' +
+      CAMPOS.map(([k, l, t]) => {
+        const v = esc(cfg[k] ?? '');
+        const ctl = t === 'area' ? `<textarea id="c_${k}" rows="${k === 'texto' || k === 'rodadas' ? 8 : 4}">${v}</textarea>` : `<input id="c_${k}" type="${t}" value="${v}">`;
+        return `<label for="c_${k}">${l}</label>${ctl}${k === 'perguntas' ? `<div class="dica">${FORMATO_PERGUNTAS}</div>` : ''}`;
+      }).join('') + '<button class="btn grande" id="btnConteudo" onclick="salvarConteudo()">Salvar alterações</button><p id="msgConteudo" class="msg"></p></div>';
+  } catch(e){ if (TOKEN) $('conteudoTela').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+async function salvarConteudo(){
+  const obj = {}; CAMPOS.forEach(([k]) => obj[k] = $('c_' + k).value);
+  $('btnConteudo').disabled = true; $('msgConteudo').textContent = 'Salvando…';
+  try { const d = await api('salvarConfig', TOKEN, obj); CFG = d.config; NOMES = d.nomes; atualizarCabecalho(); montarFiltros(); $('msgConteudo').textContent = 'Alterações salvas.'; }
+  catch(e){ $('msgConteudo').textContent = e.message; }
+  finally { $('btnConteudo').disabled = false; }
+}
+
+async function carregarConjuntos(){
+  $('conteudoTela').innerHTML = '<div class="card">Carregando…</div>';
+  try { CONJ_LISTA = await api('listarConjuntos', TOKEN); conjEditando = null; desenharConjuntos(); }
+  catch(e){ if (TOKEN) $('conteudoTela').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+function desenharConjuntos(){
+  const c = conjEditando || { id: '', serie: '', rodada: '', titulo: '', texto: '', palavras: [], pseudopalavras: [], perguntasTxt: '', ativo: true };
+  $('conteudoTela').innerHTML = `<div class="card"><h2>${conjEditando ? 'Editar textos' : 'Novos textos de leitura'}</h2>
+    <p class="mut">Cadastre textos diferentes por série e por rodada, para a criança não decorar. Na aplicação, o sistema escolhe automaticamente pela série da turma e pela rodada.</p>
+    <div class="duas">
+      <div><label for="kSerie">Série</label><input id="kSerie" list="dlSeries" value="${esc(c.serie)}" placeholder="Ex.: 2º ano (vazio = qualquer série)"></div>
+      <div><label for="kRodada">Rodada</label><select id="kRodada"><option value="">Qualquer rodada</option>${CFG.rodadas.map(r => `<option ${r === c.rodada ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    </div>
+    <label for="kTitulo">Título do texto</label><input id="kTitulo" value="${esc(c.titulo)}">
+    <label for="kTexto">Texto</label><textarea id="kTexto" rows="6">${esc(c.texto)}</textarea>
+    <label for="kPalavras">Palavras (separe por vírgula; vazio usa as palavras padrão)</label><textarea id="kPalavras" rows="3">${esc(c.palavras.join(', '))}</textarea>
+    <label for="kPseudo">Pseudopalavras (separe por vírgula; vazio usa as padrão)</label><textarea id="kPseudo" rows="3">${esc(c.pseudopalavras.join(', '))}</textarea>
+    <label for="kPerg">Perguntas de compreensão</label><textarea id="kPerg" rows="5">${esc(c.perguntasTxt)}</textarea><div class="dica">${FORMATO_PERGUNTAS} Sem perguntas, a etapa de compreensão não aparece.</div>
+    ${conjEditando ? `<label class="check"><input id="kAtivo" type="checkbox" ${c.ativo ? 'checked' : ''}> Em uso</label>` : ''}
+    <div class="acoes">${conjEditando ? '<button class="btn sec" onclick="conjEditando=null;desenharConjuntos()">Cancelar</button>' : ''}<button class="btn" id="btnConj" onclick="salvarConjuntoForm()">Salvar textos</button></div>
+    <p id="msgConj" class="msg"></p></div>
+  <div class="card"><h2>Textos cadastrados</h2>${!CONJ_LISTA.length ? '<p class="mut">Nenhum ainda. Enquanto isso, a aplicação usa o texto padrão.</p>' :
+    `<div class="rolagem"><table><thead><tr><th>Título</th><th>Série</th><th>Rodada</th><th>Perguntas</th><th></th></tr></thead><tbody>${CONJ_LISTA.map((x, i) =>
+      `<tr${x.ativo ? '' : ' class="inativo"'}><td>${esc(x.titulo)}${x.ativo ? '' : ' (fora de uso)'}</td><td>${esc(x.serie || 'Qualquer')}</td><td>${esc(x.rodada || 'Qualquer')}</td><td>${x.perguntas.length}</td><td><button class="btn sec mini" onclick="conjEditando=CONJ_LISTA[${i}];desenharConjuntos()">Editar</button></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+}
+async function salvarConjuntoForm(){
+  const obj = { id: conjEditando ? conjEditando.id : '', serie: $('kSerie').value, rodada: $('kRodada').value, titulo: $('kTitulo').value, texto: $('kTexto').value,
+    palavras: $('kPalavras').value, pseudopalavras: $('kPseudo').value, perguntas: $('kPerg').value, ativo: conjEditando ? $('kAtivo').checked : true };
+  $('btnConj').disabled = true; $('msgConj').textContent = 'Salvando…';
+  try { CONJ_LISTA = await api('salvarConjunto', TOKEN, obj); CONJ = CONJ_LISTA.filter(x => x.ativo); conjEditando = null; desenharConjuntos(); $('msgConj').textContent = 'Textos salvos.'; }
+  catch(e){ $('msgConj').textContent = e.message; $('btnConj').disabled = false; }
+}
+
+async function carregarAtividades(){
+  $('conteudoTela').innerHTML = '<div class="card">Carregando…</div>';
+  try { ATIV_LISTA = await api('listarAtividades', TOKEN); ativEditando = null; desenharAtividades(); }
+  catch(e){ if (TOKEN) $('conteudoTela').innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+}
+function desenharAtividades(){
+  const a = ativEditando || { id: '', perfil: ORDEM_PERFIS[0], ordem: '', titulo: '', objetivo: '', como: '', duracao: '', material: '', ativo: true };
+  $('conteudoTela').innerHTML = `<div class="card"><h2>${ativEditando ? 'Editar atividade' : 'Nova atividade'}</h2>
+    <p class="mut">Estas atividades aparecem no Plano da turma, para os alunos de cada perfil. Revise com a equipe pedagógica antes de usar.</p>
+    <div class="duas">
+      <div><label for="aPerfil">Perfil leitor</label><select id="aPerfil">${ORDEM_PERFIS.map(p => `<option ${p === a.perfil ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+      <div><label for="aOrdem">Ordem de exibição</label><input id="aOrdem" type="number" value="${esc(a.ordem)}"></div>
+    </div>
+    <label for="aTitulo">Título</label><input id="aTitulo" value="${esc(a.titulo)}">
+    <label for="aObj">Objetivo</label><input id="aObj" value="${esc(a.objetivo)}">
+    <label for="aComo">Como fazer</label><textarea id="aComo" rows="4">${esc(a.como)}</textarea>
+    <div class="duas">
+      <div><label for="aDur">Duração</label><input id="aDur" value="${esc(a.duracao)}" placeholder="Ex.: 10 min"></div>
+      <div><label for="aMat">Material</label><input id="aMat" value="${esc(a.material)}"></div>
+    </div>
+    ${ativEditando ? `<label class="check"><input id="aAtivo" type="checkbox" ${a.ativo ? 'checked' : ''}> Em uso</label>` : ''}
+    <div class="acoes">${ativEditando ? '<button class="btn sec" onclick="ativEditando=null;desenharAtividades()">Cancelar</button>' : ''}<button class="btn" id="btnAtiv" onclick="salvarAtividadeForm()">Salvar atividade</button></div>
+    <p id="msgAtiv" class="msg"></p></div>
+  ${ORDEM_PERFIS.map(p => { const l = ATIV_LISTA.map((x, i) => Object.assign({ i }, x)).filter(x => x.perfil === p);
+    return `<div class="card grupo" style="border-left-color:${COR_PERFIL[p]}"><h3>${p}</h3>${l.length ? l.map(x => `<div class="ativ"><div class="linha"><b>${esc(x.titulo)}${x.ativo ? '' : ' (fora de uso)'}</b><button class="btn sec mini" onclick="ativEditando=ATIV_LISTA[${x.i}];desenharAtividades();window.scrollTo(0,0)">Editar</button></div><div class="mut">${esc(x.objetivo)}</div></div>`).join('') : '<p class="mut">Nenhuma atividade.</p>'}</div>`; }).join('')}`;
+}
+async function salvarAtividadeForm(){
+  const obj = { id: ativEditando ? ativEditando.id : '', perfil: $('aPerfil').value, ordem: $('aOrdem').value, titulo: $('aTitulo').value, objetivo: $('aObj').value,
+    como: $('aComo').value, duracao: $('aDur').value, material: $('aMat').value, ativo: ativEditando ? $('aAtivo').checked : true };
+  $('btnAtiv').disabled = true; $('msgAtiv').textContent = 'Salvando…';
+  try { ATIV_LISTA = await api('salvarAtividade', TOKEN, obj); ativEditando = null; desenharAtividades(); $('msgAtiv').textContent = 'Atividade salva.'; }
+  catch(e){ $('msgAtiv').textContent = e.message; $('btnAtiv').disabled = false; }
+}
+
+/* ---------- Usuários (admin) ---------- */
+async function carregarUsuarios(){
+  $('usuarioLista').textContent = 'Carregando…';
+  try { USUARIOS = await api('listarUsuarios', TOKEN); editando = null; desenharUsuarios(); }
+  catch(e){ if (TOKEN) $('usuarioLista').textContent = e.message; }
+}
+function desenharUsuarios(){
+  const u = editando || { login:'', nome:'', perfil:'ESCOLA', escola:'', ativo:'SIM', turmas: [] };
+  $('usuarioForm').innerHTML = `
+    <h2>${editando ? 'Editar usuário' : 'Novo usuário'}</h2>
+    <div class="duas">
+      <div><label for="uLogin">Login</label><input id="uLogin" value="${esc(u.login)}" ${editando ? 'disabled' : ''} autocomplete="off"></div>
+      <div><label for="uNome">Nome</label><input id="uNome" value="${esc(u.nome)}"></div>
+    </div>
+    <label for="uPerfil">Perfil</label>
+    <select id="uPerfil">${PERFIS_USU.map(p => `<option value="${p}" ${p === u.perfil ? 'selected' : ''}>${esc(NOMES[p] || p)}</option>`).join('')}</select>
+    <div class="dica" id="uDica"></div>
+    <div id="uEscolaBox"><label for="uEscola" id="uEscolaRot">Escola</label><input id="uEscola" list="dlEscolas" value="${esc(u.escola)}" autocomplete="off"></div>
+    <div id="uTurmasBox"><label>Turmas do professor</label><div class="marcas" id="uTurmas"></div></div>
+    <label for="uSenha">${editando ? 'Nova senha (deixe vazio para manter)' : 'Senha (mínimo de 6 caracteres)'}</label><input id="uSenha" type="password" autocomplete="new-password">
+    <label class="check"><input id="uAtivo" type="checkbox" ${u.ativo === 'SIM' ? 'checked' : ''}> Acesso ativo</label>
+    <div class="acoes">${editando ? '<button class="btn sec" onclick="novoUsuario()">Cancelar</button>' : ''}<button class="btn" id="btnUsuario" onclick="salvarUsuarioForm()">Salvar usuário</button></div>
+    <p id="msgUsuario" class="msg"></p>`;
+  const marcadas = new Set(u.turmas || []);
+  const DICAS = {
+    ADMIN: 'Acesso total: escolas, turmas, conteúdo, atividades e usuários.',
+    DIRETORIA: 'Vê o painel e os planos de todas as escolas. Não aplica nem edita.',
+    ESCOLA: 'Coordenação: cadastra turmas e alunos, aplica, exclui avaliações e vê só a própria escola.',
+    EQUIPE: 'Equipe do programa: aplica as leituras nas escolas e vê painel e planos. Deixe a escola vazia para atender todas.',
+    PROFESSOR: 'Não aplica: recebe o plano de atividades e vê os resultados só das turmas marcadas.'
+  };
+  const atualizar = () => {
+    const p = $('uPerfil').value;
+    $('uDica').textContent = DICAS[p] || '';
+    $('uEscolaBox').classList.toggle('hidden', !['ESCOLA','PROFESSOR','EQUIPE'].includes(p));
+    $('uEscolaRot').textContent = p === 'EQUIPE' ? 'Escola (vazio = todas as escolas)' : 'Escola';
+    $('uTurmasBox').classList.toggle('hidden', p !== 'PROFESSOR');
+    if (p === 'PROFESSOR') {
+      $('uTurmas').querySelectorAll('input:checked').forEach(c => marcadas.add(c.value));
+      const l = TURMAS.filter(t => norm(t.escola) === norm($('uEscola').value)).sort(ordTurma);
+      $('uTurmas').innerHTML = l.length ? l.map(t => `<label class="check"><input type="checkbox" value="${esc(t.id)}" ${marcadas.has(t.id) ? 'checked' : ''}> ${esc(rotTurma(t))}</label>`).join('')
+        : '<span class="mut">Digite a escola para ver as turmas.</span>';
+    }
+  };
+  $('uPerfil').onchange = atualizar; $('uEscola').oninput = atualizar; atualizar();
+  $('usuarioLista').innerHTML = !USUARIOS.length ? '<p class="mut">Nenhum usuário.</p>' :
+    `<table><thead><tr><th>Login</th><th>Nome</th><th>Perfil</th><th>Escola</th><th>Ativo</th><th></th></tr></thead><tbody>${
+      USUARIOS.map((x, i) => `<tr><td>${esc(x.login)}</td><td>${esc(x.nome)}</td><td>${esc(NOMES[x.perfil] || x.perfil)}${x.perfil === 'PROFESSOR' ? ' (' + x.turmas.length + ' turma' + (x.turmas.length === 1 ? '' : 's') + ')' : ''}</td><td>${esc(x.escola || (x.perfil === 'EQUIPE' ? 'Todas' : ''))}</td><td>${x.ativo === 'SIM' ? 'Sim' : 'Não'}</td><td><button class="btn sec mini" onclick="editarUsuario(${i})">Editar</button></td></tr>`).join('')
+    }</tbody></table>`;
+}
+function editarUsuario(i){ editando = USUARIOS[i]; desenharUsuarios(); $('usuarioForm').scrollIntoView({ behavior: 'smooth' }); }
+function novoUsuario(){ editando = null; desenharUsuarios(); }
+async function salvarUsuarioForm(){
+  const obj = { login: $('uLogin').value.trim(), nome: $('uNome').value.trim(), perfil: $('uPerfil').value,
+    escola: $('uEscola').value.trim(), senha: $('uSenha').value, ativo: $('uAtivo').checked,
+    turmas: [...$('uTurmas').querySelectorAll('input:checked')].map(c => c.value) };
+  $('btnUsuario').disabled = true; $('msgUsuario').textContent = 'Salvando…';
+  try {
+    USUARIOS = await api('salvarUsuario', TOKEN, obj);
+    if (obj.escola && !ESCOLAS.includes(obj.escola)) { ESCOLAS.push(obj.escola); preencherListas(); montarFiltros(); }
+    editando = null; desenharUsuarios(); $('msgUsuario').textContent = 'Usuário salvo.';
+  } catch(e){ $('msgUsuario').textContent = e.message; $('btnUsuario').disabled = false; }
+}
+
+/* ---------- Conta ---------- */
+async function trocarSenha(){
+  if ($('cNova').value !== $('cConf').value) { $('msgConta').textContent = 'As duas senhas novas não são iguais.'; return; }
+  $('msgConta').textContent = 'Salvando…';
+  try { await api('alterarSenha', TOKEN, $('cAtual').value, $('cNova').value); ['cAtual','cNova','cConf'].forEach(id => $(id).value = ''); forcaSenha(); ocultarSenhas(); $('msgConta').textContent = 'Senha alterada.'; notificar('Senha alterada.'); }
+  catch(e){ $('msgConta').textContent = e.message; }
+}
+
+/* ---------- Início ---------- */
+(async function(){
+  const t = lerToken();
+  if (!t) return telaLogin();
+  TOKEN = t;
+  try { montar(await api('getInicio', TOKEN)); } catch(e){ TOKEN = ''; guardar(''); telaLogin(); }
+})();
+</script>
+</body>
+</html>
